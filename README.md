@@ -49,7 +49,7 @@
 ### 伺服器資訊
 
 - **IP 位址**：`26.77.136.232`
-- **遊戲版本**：Minecraft Java Edition 26.2
+- **遊戲版本**：Minecraft Java Edition 26.2/Bedrock New Latest
 - **正版驗證**：開啟 (Online Mode)
 
 ### 加入步驟
