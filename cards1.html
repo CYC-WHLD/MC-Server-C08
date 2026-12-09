@@ -3,230 +3,454 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>山岳礦工藝 | 檔案庫</title>
+    <title>山岳礦工藝 | 伺服器檔案庫</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Inter:wght@300;400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
             --bg-dark: #050507;
+            --bg-panel: #07070a;
+            --cyan-primary: #06b6d4;
+            --cyan-bright: #22d3ee;
             --cyan-glow: rgba(6, 182, 212, 0.4);
             --cyan-active: rgba(6, 182, 212, 0.12);
             --smooth-curve: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
             background-color: var(--bg-dark);
             color: #cbd5e1;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(6, 182, 212, 0.05) 0%, transparent 42%),
+                radial-gradient(circle at 85% 65%, rgba(6, 182, 212, 0.04) 0%, transparent 45%);
         }
+
         .font-shan { font-family: 'Ma Shan Zheng', cursive; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.2); border-radius: 10px; }
+        /* 精緻賽博捲軸 */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
+        ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.25); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.5); }
 
-        nav { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+        /* 導覽列自動隱藏 */
+        nav { transition: transform 0.5s var(--ease-out-expo); }
         nav.nav-hidden { transform: translateY(-100%); }
 
+        /* 懸浮主頁按鈕 */
         .fixed-home {
-            position: fixed; right: 20px; top: 20px; z-index: 200;
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            position: fixed;
+            right: 20px;
+            top: 18px;
+            z-index: 200;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
             transition: all 0.3s var(--smooth-curve);
-            display: flex; align-items: center; gap: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
             cursor: pointer;
         }
         @media (max-width: 640px) {
-            .fixed-home { right: 12px; top: 10px; padding: 8px 14px !important; gap: 6px !important; border-radius: 10px !important; }
-            .fixed-home span { font-size: 10px !important; }
-            .fixed-home i { width: 16px !important; height: 16px !important; }
+            .fixed-home {
+                right: 12px;
+                top: 11px;
+                padding: 8px 12px !important;
+                gap: 6px !important;
+                border-radius: 10px !important;
+            }
+            .fixed-home span { font-size: 11px !important; }
+            .fixed-home i, .fixed-home svg { width: 15px !important; height: 15px !important; }
         }
 
+        /* 左側列表卡片 */
         .list-card {
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            cursor: pointer; position: relative;
+            transition: transform 0.35s var(--ease-out-expo), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.35s ease;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
         }
-        .list-card:active { transform: scale(0.97); transition: transform 0.1s ease; }
+        .list-card:hover:not(.card-active) {
+            background: rgba(255, 255, 255, 0.035);
+            border-color: rgba(6, 182, 212, 0.25);
+            transform: translateX(3px);
+        }
+        .list-card:active {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
+        }
 
         .card-active {
-            background: var(--cyan-active) !important;
-            border-color: rgba(6, 182, 212, 0.5) !important;
-            transform: translateX(8px) scale(1.02);
-            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5), inset 0 0 15px rgba(6,182,212,0.1);
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(6, 182, 212, 0.06)) !important;
+            border-color: rgba(6, 182, 212, 0.55) !important;
+            transform: translateX(6px) scale(1.015);
+            box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(6, 182, 212, 0.12);
         }
-        @media (max-width: 768px) {
+        @media (max-width: 1024px) {
             .card-active { transform: translateX(4px) scale(1.01); }
         }
         .card-active::before {
-            content: ''; position: absolute; left: -10px; top: 20%; height: 60%; width: 3px;
-            background: #06b6d4; border-radius: 0 4px 4px 0;
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: #06b6d4;
+            border-radius: 0 4px 4px 0;
             box-shadow: 0 0 15px #06b6d4;
             animation: slideInLeft 0.3s var(--smooth-curve);
         }
         @media (max-width: 768px) {
-            .card-active::before { left: -6px; width: 2px; }
+            .card-active::before { left: -6px; width: 2.5px; }
         }
         @keyframes slideInLeft {
             from { transform: scaleY(0); opacity: 0; }
             to { transform: scaleY(1); opacity: 1; }
         }
 
+        /* 篩選器按鈕與靈動展開列 */
         .filter-btn {
-            transition: all 0.3s var(--smooth-curve);
-            cursor: pointer; -webkit-tap-highlight-color: transparent;
+            transition: all 0.25s var(--smooth-curve);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
-        .filter-btn:active { transform: scale(0.92); transition: transform 0.1s ease; }
+        .filter-btn:active { transform: scale(0.93); transition: transform 0.1s ease; }
         .filter-btn.active {
-            background: rgba(6, 182, 212, 0.2); border-color: rgba(6, 182, 212, 0.6); color: #06b6d4;
+            background: rgba(6, 182, 212, 0.2);
+            border-color: rgba(6, 182, 212, 0.65);
+            color: #22d3ee;
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.18);
         }
 
         .filter-row-hidden {
             max-height: 0;
+            opacity: 0;
             overflow: hidden;
-            transition: max-height 0.75s cubic-bezier(0.42, 0.0, 0.58, 1.0);
+            transition: max-height 0.55s var(--ease-out-expo), opacity 0.35s ease;
         }
-        .filter-container:hover .filter-row-hidden,
+        @media (hover: hover) and (pointer: fine) {
+            .filter-container:hover .filter-row-hidden {
+                max-height: 420px;
+                opacity: 1;
+            }
+        }
         .filter-container.expanded .filter-row-hidden {
-            max-height: 400px;
+            max-height: 420px;
+            opacity: 1;
         }
 
+        /* 玻璃擬態面板（含頂部微光邊緣潤色） */
         .glass-panel {
-            background: rgba(255,255,255,0.02); backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.015) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-top-color: rgba(255, 255, 255, 0.11);
         }
 
         .detail-fade-in {
-            animation: detailReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: detailReveal 0.45s var(--ease-out-expo) forwards;
         }
         @keyframes detailReveal {
-            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
+        /* 時間軸中線與節點 */
         .timeline-line {
-            background: linear-gradient(to bottom, transparent, rgba(6,182,212,0.2) 10%, rgba(6,182,212,0.2) 90%, transparent);
-            left: 24px;
+            background: linear-gradient(to bottom, transparent, rgba(6, 182, 212, 0.28) 8%, rgba(6, 182, 212, 0.28) 92%, transparent);
+            left: 20px;
         }
-        @media (min-width: 768px) { .timeline-line { left: 50%; } }
+        @media (min-width: 768px) { .timeline-line { left: 50%; transform: translateX(-50%); } }
 
         .timeline-item-active .timeline-card {
-            background: rgba(6,182,212,0.08) !important;
-            border-color: rgba(6,182,212,0.6) !important;
-            box-shadow: 0 0 30px rgba(6,182,212,0.15);
-            transform: scale(1.03);
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.12), rgba(6, 182, 212, 0.04)) !important;
+            border-color: rgba(6, 182, 212, 0.65) !important;
+            box-shadow: 0 0 32px rgba(6, 182, 212, 0.18);
+            transform: scale(1.02);
         }
-        @media (max-width: 768px) { .timeline-item-active .timeline-card { transform: scale(1.01); } }
+        @media (max-width: 768px) {
+            .timeline-item-active .timeline-card { transform: scale(1.01); }
+        }
 
         .timeline-item-active .timeline-dot {
             background: #06b6d4 !important;
-            box-shadow: 0 0 0 4px rgba(6,182,212,0.2), 0 0 20px #06b6d4;
+            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.22), 0 0 20px #06b6d4;
             border-color: #fff !important;
             transform: scale(1.4);
             animation: dotPulse 2.2s ease-in-out infinite;
         }
 
         @keyframes dotPulse {
-            0%, 100% { box-shadow: 0 0 0 4px rgba(6,182,212,0.2), 0 0 20px #06b6d4; }
-            50% { box-shadow: 0 0 0 8px rgba(6,182,212,0.35), 0 0 35px #06b6d4; }
+            0%, 100% { box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.22), 0 0 20px #06b6d4; }
+            50% { box-shadow: 0 0 0 8px rgba(6, 182, 212, 0.36), 0 0 34px #06b6d4; }
         }
 
-        .timeline-card { 
-            transition: all 0.4s var(--smooth-curve); 
-            cursor: pointer; 
+        .timeline-card {
+            transition: all 0.35s var(--smooth-curve);
+            cursor: pointer;
         }
-        .timeline-card:active { transform: scale(0.97); transition: transform 0.1s ease; }
+        .timeline-card:active { transform: scale(0.98); transition: transform 0.1s ease; }
         .timeline-card:hover {
-            box-shadow: 0 0 25px rgba(6,182,212,0.35);
-            border-color: rgba(6,182,212,0.5);
-            transform: scale(1.04);
+            box-shadow: 0 0 26px rgba(6, 182, 212, 0.28);
+            border-color: rgba(6, 182, 212, 0.5);
+            transform: translateY(-2px) scale(1.015);
         }
         .timeline-dot {
             transition: all 0.25s var(--smooth-curve);
             cursor: pointer;
         }
-        .timeline-dot:hover {
+        .timeline-dot:hover, .dot-hover-glow {
             transform: scale(1.5);
-            box-shadow: 0 0 0 6px rgba(6,182,212,0.3), 0 0 25px #06b6d4;
+            box-shadow: 0 0 0 6px rgba(6, 182, 212, 0.3), 0 0 25px #06b6d4;
             border-color: #fff;
         }
 
-        .dot-hover-glow {
-            transform: scale(1.5);
-            box-shadow: 0 0 0 6px rgba(6,182,212,0.3), 0 0 25px #06b6d4;
-            border-color: #fff;
-            animation: dotPulse 2.2s ease-in-out infinite;
-        }
-
+        /* 滾動進場動畫 */
         .reveal {
-            opacity: 0; transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
             will-change: transform, opacity;
         }
-        .reveal-left { transform: translateX(-40px); }
-        .reveal-right { transform: translateX(40px); }
+        .reveal-left { transform: translateX(-28px); }
+        .reveal-right { transform: translateX(28px); }
         .reveal.active { opacity: 1; transform: translateX(0); }
         @media (max-width: 768px) {
-            .reveal-left { transform: translateX(-20px); }
-            .reveal-right { transform: translateX(20px); }
-            .reveal.active { transform: translateX(0); }
+            .reveal-left, .reveal-right { transform: translateY(14px); }
+            .reveal.active { transform: translateY(0); }
         }
 
+        /* 特殊標籤與潤色標籤微光 */
         .special-glow {
             color: #22d3ee !important;
-            filter: drop-shadow(0 0 3px rgba(34,211,238,0.5));
-            border-color: rgba(34,211,238,0.35) !important;
-            background: rgba(34,211,238,0.08) !important;
+            filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.55));
+            border-color: rgba(34, 211, 238, 0.4) !important;
+            background: rgba(34, 211, 238, 0.1) !important;
+        }
+        .polish-glow {
+            color: #67e8f9 !important;
+            border-color: rgba(103, 232, 249, 0.38) !important;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.16), rgba(56, 189, 248, 0.08)) !important;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.16);
         }
 
-        .log-bullet { display: inline-block; color: #06b6d4; margin-right: 0.5rem; text-shadow: 0 0 8px rgba(6,182,212,0.5); }
-        .content-scroll { max-height: 55vh; overflow-y: auto; padding-right: 0.5rem; scroll-behavior: smooth; }
-        @media (max-width: 768px) { 
-            .content-scroll { max-height: 40vh; padding-right: 0.25rem; } 
-            #card-list { max-height: 55vh; }  /* 手機版卡片列表高度增加 */
+        /* 內文排版元件 */
+        .log-bullet {
+            display: inline-block;
+            color: #06b6d4;
+            margin-right: 0.55rem;
+            text-shadow: 0 0 8px rgba(6, 182, 212, 0.55);
+        }
+
+        .content-scroll {
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            scroll-behavior: smooth;
+        }
+        @media (min-width: 768px) {
+            .content-scroll { max-height: calc(100vh - 370px); min-height: 180px; }
+        }
+        @media (max-width: 767px) {
+            .content-scroll { max-height: none; padding-right: 0; }
         }
 
         .log-category { margin-top: 1.5rem; }
         .log-category:first-child { margin-top: 0; }
         .log-category-title {
-            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700;
-            color: #06b6d4; letter-spacing: 0.1em; text-transform: uppercase;
-            margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #22d3ee;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
         .log-category-title::after {
-            content: ''; flex-grow: 1; height: 1px;
-            background: linear-gradient(to right, rgba(6,182,212,0.3), transparent);
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background: linear-gradient(to right, rgba(6, 182, 212, 0.35), transparent);
         }
-        .log-list { padding-left: 0.5rem; border-left: 1px solid rgba(255,255,255,0.05); }
+        .log-list {
+            padding-left: 0.75rem;
+            border-left: 1px solid rgba(6, 182, 212, 0.18);
+        }
 
-        .perf-mini-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; margin-top: 0.5rem; border-radius: 8px; overflow: hidden; }
-        .perf-mini-table th { background: rgba(6,182,212,0.1); color: #06b6d4; padding: 10px 12px; text-align: left; font-weight: 700; letter-spacing: 0.04em; border-bottom: 1px solid rgba(6,182,212,0.3); font-size: 0.75rem; white-space: nowrap; }
-        .perf-mini-table td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #cbd5e1; white-space: nowrap; font-size: 0.8rem; }
+        /* 效能對比表格 */
+        .perf-mini-table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(0, 0, 0, 0.25);
+        }
+        .perf-mini-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .perf-mini-table th {
+            background: rgba(6, 182, 212, 0.12);
+            color: #22d3ee;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid rgba(6, 182, 212, 0.3);
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+        .perf-mini-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            white-space: nowrap;
+            font-size: 0.82rem;
+        }
+        .perf-mini-table tr:last-child td { border-bottom: none; }
         .perf-mini-table .val-good { color: #3fb950; font-weight: 700; }
         .perf-mini-table .val-ok { color: #d4a853; font-weight: 600; }
         .perf-mini-table .val-bad { color: #f85149; font-weight: 600; }
-        .perf-mini-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; border: 1px solid rgba(255,255,255,0.06); }
 
-        .achievement-list { display: grid; grid-template-columns: 1fr; gap: 4px; }
-        @media (min-width: 640px) { .achievement-list { grid-template-columns: 1fr 1fr; } }
+        /* 成就雙欄卡片 */
+        .achievement-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        @media (min-width: 640px) {
+            .achievement-list { grid-template-columns: 1fr 1fr; }
+        }
         .achievement-item {
-            display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px;
-            font-size: 0.85rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04);
-            color: #b0b8c4; line-height: 1.4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            line-height: 1.45;
+            transition: border-color 0.25s ease, background-color 0.25s ease;
         }
-        .achievement-item i { flex-shrink: 0; width: 16px; height: 16px; color: #06b6d4; }
+        .achievement-item:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            background: rgba(6, 182, 212, 0.05);
+        }
+        .achievement-item i, .achievement-item svg {
+            flex-shrink: 0;
+            width: 16px;
+            height: 16px;
+            color: #06b6d4;
+        }
 
-        .footer-module {
-            padding: 5rem 1rem 4rem 1rem; text-align: center; border-top: 1px solid rgba(255,255,255,0.03);
-            background-color: var(--bg-dark); color: #ffffff; position: relative;
+        /* 年份切換器 */
+        .year-pill {
+            transition: all 0.25s var(--smooth-curve);
+            cursor: pointer;
+            user-select: none;
         }
-        .footer-module .footer-brand { font-family: 'Ma Shan Zheng', cursive; font-size: 28px; margin-bottom: 1rem; opacity: 0.35; letter-spacing: 3px; }
-        .footer-module .cyber-blue-text { color: #06b6d4; text-shadow: 0 0 10px rgba(6,182,212,0.3); }
-        .footer-module .footer-text { font-size: 13px; line-height: 1.8; letter-spacing: 0.12em; max-width: 800px; margin: 0 auto; text-transform: uppercase; opacity: 0.6; }
-        .footer-module .footer-legal { margin-top: 1.2rem; font-size: 10px; color: #64748b; letter-spacing: 0.05em; opacity: 0.5; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .year-pill.active {
+            background: rgba(6, 182, 212, 0.22);
+            color: #22d3ee;
+            border-color: rgba(6, 182, 212, 0.6);
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.22);
+        }
+
+        /* 浮動提示 Toast 與回頂部按鈕 */
+        .cyber-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 300;
+            transition: all 0.35s var(--smooth-curve);
+        }
+        .cyber-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-to-top {
+            position: fixed;
+            right: 20px;
+            bottom: 24px;
+            z-index: 180;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: all 0.3s var(--smooth-curve);
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        /* 頁尾 */
+        .footer-module {
+            padding: 4.5rem 1rem 3.5rem 1rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            position: relative;
+        }
+        .footer-module .footer-brand {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 28px;
+            margin-bottom: 1rem;
+            opacity: 0.4;
+            letter-spacing: 3px;
+        }
+        .footer-module .cyber-blue-text {
+            color: #06b6d4;
+            text-shadow: 0 0 10px rgba(6, 182, 212, 0.35);
+        }
+        .footer-module .footer-text {
+            font-size: 12px;
+            line-height: 1.8;
+            letter-spacing: 0.12em;
+            max-width: 800px;
+            margin: 0 auto;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+        .footer-module .footer-legal {
+            margin-top: 1.2rem;
+            font-size: 10px;
+            color: #64748b;
+            letter-spacing: 0.05em;
+            opacity: 0.55;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
         @media (max-width: 768px) {
             .footer-module .footer-brand { font-size: 22px; }
             .footer-module .footer-text { font-size: 11px; padding: 0 1rem; }
@@ -235,364 +459,987 @@
 </head>
 <body class="bg-[#050507]">
 
-    <button onclick="window.location.href='index.html'" class="fixed-home group px-5 py-2.5 bg-black/40 border border-white/10 rounded-xl hover:bg-cyan-500/20 hover:border-cyan-500/50 hover:scale-105 transition-all active:scale-95">
-        <i data-lucide="home" class="text-slate-400 group-hover:text-cyan-400 w-5 h-5"></i>
-        <span class="text-xs font-mono font-bold text-slate-400 group-hover:text-white tracking-widest">主頁</span>
+    <!-- 懸浮主頁按鈕 -->
+    <button onclick="window.location.href='https://cyc-whld.github.io/MC-Server-C08/'" class="fixed-home group px-4 md:px-5 py-2.5 bg-black/50 border border-white/10 rounded-xl hover:bg-cyan-500/20 hover:border-cyan-500/50 hover:scale-105 transition-all active:scale-95">
+        <i data-lucide="home" class="text-slate-400 group-hover:text-cyan-400 w-4 h-4 md:w-5 md:h-5"></i>
+        <span class="text-xs font-mono font-bold text-slate-300 group-hover:text-white tracking-widest">主頁</span>
     </button>
 
-    <nav id="navbar" class="w-full h-16 md:h-20 border-b border-white/5 bg-black/60 backdrop-blur-xl z-[100] flex items-center justify-between px-4 md:px-10 fixed top-0 left-0">
-        <div class="flex items-center h-full gap-2 md:gap-4 cursor-pointer" onclick="window.location.href='index.html'">
-            <div class="hidden sm:flex p-2 md:p-3 bg-white/5 rounded-xl border border-white/10 shadow-lg shrink-0">
-                <i data-lucide="file-text" class="text-cyan-500 w-5 h-5 md:w-6 md:h-6"></i>
+    <!-- 頂部固定導覽列 -->
+    <nav id="navbar" class="w-full h-16 md:h-20 border-b border-white/5 bg-black/70 backdrop-blur-xl z-[100] flex items-center justify-between px-4 md:px-8 lg:px-10 fixed top-0 left-0">
+        <div class="flex items-center h-full gap-2.5 md:gap-4 cursor-pointer min-w-0 pr-24 sm:pr-28" onclick="window.location.href='https://cyc-whld.github.io/MC-Server-C08/'">
+            <div class="hidden sm:flex p-2 md:p-2.5 bg-cyan-500/10 rounded-xl border border-cyan-500/20 shadow-lg shrink-0">
+                <i data-lucide="file-text" class="text-cyan-400 w-5 h-5 md:w-6 md:h-6"></i>
             </div>
             <div class="flex items-center gap-2 md:gap-4 min-w-0">
-                <span class="font-shan text-xl sm:text-3xl md:text-[2.5rem] text-white tracking-tight leading-none whitespace-nowrap">山岳礦工藝</span>
-                <div class="hidden sm:block w-px h-8 md:h-10 bg-white/10 shrink-0"></div>
+                <span class="font-shan text-2xl sm:text-3xl md:text-[2.4rem] text-white tracking-tight leading-none whitespace-nowrap">山岳礦工藝</span>
+                <div class="hidden sm:block w-px h-7 md:h-9 bg-white/10 shrink-0"></div>
                 <div class="hidden sm:flex flex-col shrink-0">
-                    <span class="font-shan text-lg sm:text-xl md:text-2xl text-cyan-500 leading-none whitespace-nowrap">伺服器檔案庫</span>
-                    <span class="text-[8px] md:text-[9px] font-mono text-cyan-500/40 tracking-widest mt-0.5">SYSTEM_V 6.22</span>
+                    <span class="font-shan text-lg sm:text-xl md:text-2xl text-cyan-400 leading-none whitespace-nowrap">伺服器檔案庫</span>
+                    <span class="text-[8px] md:text-[9px] font-mono text-cyan-500/50 tracking-widest mt-0.5">ARCHIVE_SYS V7.0</span>
                 </div>
             </div>
         </div>
-        <div class="w-16 md:w-24 shrink-0"></div>
     </nav>
 
-    <section class="min-h-screen pt-16 md:pt-20 flex flex-col md:flex-row overflow-hidden">
-        <aside class="w-full md:w-72 lg:w-[380px] border-b md:border-b-0 md:border-r border-white/5 bg-black/20 flex flex-col max-h-[40vh] md:max-h-[calc(100vh-80px)] relative z-40 shrink-0">
-            <div class="p-4 md:p-6 pb-1 md:pb-2">
-                <div class="relative mb-4 md:mb-6">
-                    <i data-lucide="search" class="absolute left-3 md:left-4 top-1/2 -translate-y-1/2 text-slate-600 w-3.5 h-3.5 md:w-4 md:h-4"></i>
-                    <input type="text" id="search-input" placeholder="搜尋代號或日期..."
-                    class="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 md:py-3 pl-10 md:pl-12 pr-4 md:pr-6 text-sm focus:border-cyan-500/40 transition-all text-white placeholder:text-slate-700 outline-none">
+    <!-- 上半部：雙欄檔案瀏覽器（支援手機 / 平板 / 電腦自適應） -->
+    <section class="pt-16 md:pt-20 flex flex-col md:flex-row md:h-screen md:overflow-hidden">
+        <!-- 左側邊欄：搜尋 + 標籤篩選 + 條目列表 -->
+        <aside class="w-full md:w-[310px] lg:w-[375px] xl:w-[410px] border-b md:border-b-0 md:border-r border-white/5 bg-black/30 flex flex-col md:h-full relative z-40 shrink-0">
+            <div class="p-4 md:p-5 pb-2">
+                <!-- 搜尋框（支援標題、日期、標籤、內文全文檢索） -->
+                <div class="relative mb-3 md:mb-4">
+                    <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 w-4 h-4"></i>
+                    <input type="text" id="search-input" placeholder="搜尋標題、內文、物品或日期..."
+                        class="w-full bg-white/[0.04] border border-white/10 rounded-xl py-2.5 pl-10 pr-16 text-sm focus:border-cyan-500/50 focus:bg-white/[0.06] transition-all text-white placeholder:text-slate-600 outline-none">
+                    <button id="clear-search-btn" onclick="clearSearch()" title="清除搜尋 (ESC)"
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-0.5 text-[11px] font-mono text-slate-400 hover:text-cyan-400 bg-white/5 rounded-md border border-white/10 transition-colors">
+                        清除
+                    </button>
                 </div>
-                <div class="filter-container mb-4 md:mb-6" id="filter-container"></div>
+
+                <!-- 篩選器容器 -->
+                <div class="filter-container mb-2" id="filter-container"></div>
+
+                <!-- 結果計數列 -->
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 px-1 pt-1">
+                    <span id="filter-status-text">篩選：全部</span>
+                    <span id="result-count-text" class="text-cyan-500/80">0 筆紀錄</span>
+                </div>
             </div>
-            <div id="card-list" class="flex-grow overflow-y-auto px-4 md:px-6 pb-8 md:pb-12 space-y-3 md:space-y-4 pt-1"></div>
+
+            <!-- 卡片捲動列表 -->
+            <div id="card-list" class="flex-grow overflow-y-auto px-4 md:px-5 pb-4 md:pb-8 space-y-2.5 md:space-y-3 pt-1 max-h-[36vh] md:max-h-none"></div>
         </aside>
 
-        <main class="flex-grow bg-[#070709] relative flex flex-col min-h-[50vh] md:min-h-0">
-            <div class="w-full max-w-6xl mx-auto px-4 md:px-12 pt-6 md:pt-10 pb-2 z-30 flex justify-between items-end">
-                <div class="min-w-0">
-                    <div class="text-cyan-500/50 font-mono text-[9px] md:text-[10px] tracking-[0.3em] md:tracking-[0.4em] mb-1 md:mb-2 uppercase">Core_Data_Access</div>
-                    <h2 class="text-white text-xl md:text-3xl font-black tracking-tighter truncate" id="display-title-main">搜索中...</h2>
+        <!-- 右側主檢視器 -->
+        <main id="detail-scroll" class="flex-grow bg-[#07070a] relative flex flex-col md:h-full md:overflow-y-auto scroll-mt-20">
+            <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 md:px-10 lg:px-12 pt-5 md:pt-8 pb-2 z-30 flex flex-wrap justify-between items-center gap-3">
+                <div class="min-w-0 flex-1">
+                    <div class="text-cyan-500/60 font-mono text-[9px] md:text-[10px] tracking-[0.32em] mb-1 uppercase flex items-center gap-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Core_Data_Access
+                    </div>
+                    <h2 class="text-white text-lg sm:text-xl md:text-2xl lg:text-3xl font-black tracking-tight truncate" id="display-title-main">載入中...</h2>
                 </div>
-                <div class="px-3 md:px-6 py-1.5 md:py-2 bg-white/[0.03] border border-white/5 rounded-xl text-cyan-500 font-mono text-base md:text-lg font-bold shrink-0 ml-3" id="display-year">2026</div>
+
+                <!-- 2026 / 2027 年份切換器 -->
+                <div class="flex items-center gap-1.5 p-1 bg-white/[0.03] border border-white/10 rounded-xl shrink-0" role="tablist" aria-label="年份切換">
+                    <button onclick="switchYear('2026')" id="year-btn-2026" class="year-pill px-3.5 md:px-4 py-1.5 rounded-lg border border-transparent font-mono text-xs md:text-sm font-bold text-slate-400 hover:text-white">
+                        2026
+                    </button>
+                    <button onclick="switchYear('2027')" id="year-btn-2027" class="year-pill px-3.5 md:px-4 py-1.5 rounded-lg border border-transparent font-mono text-xs md:text-sm font-bold text-slate-400 hover:text-white flex items-center gap-1.5">
+                        <span>2027</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400/80" title="即將開放"></span>
+                    </button>
+                </div>
             </div>
-            <div id="detail-scroll" class="flex-grow flex items-center justify-center p-4 md:p-12 relative z-20">
+
+            <!-- 詳情卡片掛載區 -->
+            <div class="flex-grow flex items-start md:items-center justify-center p-4 sm:p-6 md:p-8 lg:p-10 relative z-20">
                 <div id="detail-content" class="w-full max-w-4xl"></div>
             </div>
         </main>
     </section>
 
-    <section class="min-h-screen relative py-16 md:py-20 px-4 md:px-6 flex flex-col items-center bg-[#050507]">
+    <!-- 下半部：伺服器時間軸 -->
+    <section id="timeline-section" class="min-h-[70vh] relative py-16 md:py-24 px-4 md:px-8 flex flex-col items-center bg-[#050507] border-t border-white/[0.04]">
         <div class="absolute top-0 w-px h-full timeline-line"></div>
-        <div class="relative z-10 mb-10 md:mb-16 text-center">
-            <h2 class="text-4xl md:text-7xl font-black text-white tracking-tighter mb-2 md:mb-4">伺服器日誌</h2>
-            <p class="text-cyan-500 font-mono text-xs md:text-sm tracking-[0.5em] md:tracking-[0.8em] opacity-60">SERVER_TIMELINE</p>
+        <div class="relative z-10 mb-10 md:mb-16 text-center px-4">
+            <h2 class="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-black text-white tracking-tighter mb-2 md:mb-3">伺服器日誌</h2>
+            <p id="timeline-subtitle" class="text-cyan-400 font-mono text-xs md:text-sm tracking-[0.45em] md:tracking-[0.75em] opacity-75">SERVER_TIMELINE · 2026</p>
         </div>
-        <div id="time-tree-container" class="w-full max-w-5xl space-y-2 md:space-y-2 relative pb-16 md:pb-20"></div>
+        <div id="time-tree-container" class="w-full max-w-5xl space-y-3 md:space-y-4 relative pb-12 md:pb-20"></div>
     </section>
 
+    <!-- 懸浮回到檢視器按鈕 -->
+    <button id="back-to-top-btn" onclick="scrollToDetailTop()" class="back-to-top flex items-center gap-2 px-4 py-2.5 bg-black/80 backdrop-blur-xl border border-cyan-500/40 text-cyan-300 rounded-xl shadow-2xl hover:bg-cyan-500/20 hover:scale-105 active:scale-95 text-xs font-mono font-bold">
+        <i data-lucide="arrow-up" class="w-4 h-4"></i>
+        <span>回到檢視器</span>
+    </button>
+
+    <!-- 系統提示 Toast -->
+    <div id="cyber-toast" class="cyber-toast px-4 py-2.5 bg-slate-950/95 border border-cyan-500/50 text-cyan-300 rounded-xl shadow-2xl backdrop-blur-xl flex items-center gap-2 text-xs font-mono font-bold">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400"></i>
+        <span id="cyber-toast-msg">已複製連結</span>
+    </div>
+
+    <!-- 頁尾 -->
     <footer class="footer-module">
         <div class="footer-brand">山岳<span class="cyber-blue-text">礦工藝</span></div>
         <div class="footer-text font-mono">
-            Copyright © 2026 山岳礦工藝團隊. All rights reserved.<br>
+            Copyright © 2026-2027 山岳礦工藝團隊. All rights reserved.<br>
             Website developed by Inperial Storm. Server functions by Itsuki_Iridium.
             <div class="footer-legal uppercase">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.</div>
         </div>
     </footer>
 
     <script>
-        const changelogData = [
-            {
-                id: '29', date: '2026-06-22', title: '傷害假人更新暨鍛刀平衡更新', tags: ['新增', '平衡', '系統', '鍛造'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="target" class="w-4 h-4 inline-block text-cyan-400"></i> 傷害假人系統</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>蹲下+左鍵點擊腳底即可破壞假人</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>配方：任意玩家頭顱 + 2x黃色旗幟 + 標靶</div>
-                        <div class="text-slate-400 text-xs mb-1">未來補上：破圖材質、10秒DPS計算、穿裝備與特殊效果、更換皮膚</div>
-                        <div class="text-slate-500 text-xs">感謝 InperialStorm 提供大家毆打</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="hammer" class="w-4 h-4 inline-block text-cyan-400"></i> 鍛刀平衡性調整</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>水淬完美溫度改為標準溫度 <span class="text-cyan-400 font-bold">±2</span>（共5個整數）</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>精煉油完美溫度改為標準溫度 <span class="text-cyan-400 font-bold">±3</span>（共7個整數）</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>刀胚放置降溫期望值：每秒2（條件） / 每秒1</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>鐵鎚敲擊降溫僅在100度以上作用</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>調低失誤分數範圍的扣分倍率</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>新增降溫方法：手持刷子右鍵加速降溫（機率扣耐久）</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span>副手持雪球可大量降溫（不超過10度），消耗雪球</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '28', date: '2026-05-31', title: '大麻、鍛刀平衡性更新', tags: ['平衡', '更新', '新增', '鍛造', '醫療'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="package" class="w-4 h-4 inline-block text-cyan-400"></i> 新增物品</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span><span class="text-cyan-400 font-bold">小熊軟糖</span> — 於化學工作台合成（若未看見請打掉重放）</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span><span class="text-cyan-400 font-bold">爆米香大砲</span> — 需32個大麻種子，普通營火5分鐘加熱（靈魂營火減半）</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span><span class="text-cyan-400 font-bold">大麻爆米香</span> — 大麻餅乾 Pro Max 版，蹲下+左鍵從營火上破壞</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="scale" class="w-4 h-4 inline-block text-cyan-400"></i> 鍛刀平衡</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>刀劍鋒利度運算從<span class="text-cyan-400">加成運算</span>改為<span class="text-cyan-400">乘法運算</span></div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>不同刀形間的傷害差距擴大</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>更改刀坯的基礎鋒利度值</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>專家以上鍛刀者可看見更多資訊</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span>新增技能：大劍「守護之盾（輕）」、大劍「震地裂擊（重）」、打刀「拔刀斬（重）」</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '27', date: '2026-05-25', title: '傳送石碑改版', tags: ['更新', '系統'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="monument" class="w-4 h-4 inline-block text-cyan-400"></i> 新版傳送石碑</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>蹲下點擊進入設定模式（<span class="text-cyan-400 font-bold">僅擁有者</span>）</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>自動搜尋約可容納 <span class="text-cyan-400 font-bold">12×6 = 72個格子</span></div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>石碑放出後自動綁定擁有者網域</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>個人網域可隨時切換，切換後記得同步石碑</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>建議汰換時在家中留一個舊版，方便傳送至偏遠地方</div>
-                        <div class="text-slate-500 text-xs flex items-center gap-1"><i data-lucide="info" class="w-3 h-3 inline-block text-slate-500"></i> 若想偷偷藏地點，記得在設定介面把網域拔除</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '26', date: '2026-05-10', title: '更新綠寶石銀行', tags: ['更新', '銀行', '系統'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="trophy" class="w-4 h-4 inline-block text-cyan-400"></i> 新增成就</div>
-                    <div class="achievement-list">
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 勞斯萊斯幻想 — 儲存1綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 隨身攜帶貴重物品 — 儲存1,000綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 林宜慶大少爺 — 儲存1萬綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 勞斯萊斯幻影 — 儲存10萬綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 中央銀行 — 儲存超過50萬綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="trophy"></i> 美元霸權 — 儲存100萬綠寶石</div>
-                        <div class="achievement-item"><i data-lucide="badge"></i> 羊金錢 — 轉帳給allen</div>
-                        <div class="achievement-item"><i data-lucide="heart-handshake"></i> 香油錢 — 轉帳給服主或創世神任意金額</div>
-                        <div class="achievement-item"><i data-lucide="landmark"></i> 政治獻金 — 轉帳給經濟部長210萬綠寶石</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '25', date: '2026-05-09',
-                title: '升級到26.1.2<br>新增伺服器端JEI、WTHIT',
-                tags: ['更新', '伺服器', '模組'],
-                content: '<div class="log-category"><div class="log-category-title"><i data-lucide="arrow-up-circle" class="w-4 h-4 inline-block text-cyan-400"></i> 版本升級</div><div class="log-list"><div class="text-slate-300"><span class="log-bullet">●</span>伺服器版本升級至 <span class="text-cyan-400 font-bold">26.1.2</span></div></div></div><div class="log-category"><div class="log-category-title"><i data-lucide="puzzle" class="w-4 h-4 inline-block text-cyan-400"></i> 新增模組</div><div class="log-list"><div class="text-slate-300"><span class="log-bullet">●</span>新增伺服器端JEI與WTHIT模組，提升玩家便利性</div></div></div>'
-            },
-            {
-                id: '24', date: '2026-05-07', title: '新增綠寶石銀行', tags: ['新增', '銀行', '系統'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="vault" class="w-4 h-4 inline-block text-cyan-400"></i> 功能說明</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>只能儲存<span class="text-cyan-400 font-bold">一般綠寶石</span></div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>可轉帳，轉帳代碼與TPA代碼相同</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>收款人離線時，上線後收到入帳通知</div>
-                        <div class="text-slate-500 text-xs flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-yellow-400"></i> 轉帳錯人本功能一概不負責，請仔細檢查對方銀行帳號</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '23', date: '2026-04-22', title: '新增通用菜單、TPA介面更改', tags: ['新增', '更新', '系統'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="menu" class="w-4 h-4 inline-block text-cyan-400"></i> 菜單替代物</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>為基岩版玩家提供方便，手持右鍵即可有Java版G鍵相同效果</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="arrow-right-left" class="w-4 h-4 inline-block text-cyan-400"></i> TPA介面更改</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>自動搜尋移至最上方，方便選擇</div>
-                        <div class="text-slate-300 mb-2"><span class="log-bullet">●</span>增加「回應傳送邀請」按鈕（基岩版必須使用此方案）</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="wrench" class="w-4 h-4 inline-block text-cyan-400"></i> 修復</div>
-                    <div class="log-list">
-                        <div class="text-slate-300"><span class="log-bullet">●</span>修復精煉爐無法正常生產精煉油的問題</div>
-                    </div>
-                </div>
-                `
-            },
-            {
-                id: '22', date: '2026-04-18', title: '大麻運算優化', tags: ['優化', '更新', '醫療'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="cpu" class="w-4 h-4 inline-block text-cyan-400"></i> 效能測試數據（R9 9900X · 12GB RAM）</div>
-                    <div class="perf-mini-table-wrap">
-                        <table class="perf-mini-table">
-                            <thead><tr><th>測試組別</th><th>CPU</th><th>RAM最大</th><th>延遲</th><th>體感</th></tr></thead>
-                            <tbody>
-                                <tr><td>原算法</td><td class="val-ok">22%</td><td class="val-ok">7.2GB</td><td class="val-bad">18ms</td><td>明顯鈍感</td></tr>
-                                <tr><td><strong>新算法</strong></td><td class="val-good">20%</td><td class="val-good">5.4GB</td><td class="val-good">8ms</td><td>少有鈍感</td></tr>
-                                <tr><td>停止大麻運算</td><td class="val-good">20%</td><td class="val-good">5.2GB</td><td class="val-good">8ms</td><td>順暢</td></tr>
-                                <tr><td>消除大麻實體</td><td class="val-good">21%</td><td class="val-good">4.8GB</td><td class="val-good">6ms</td><td>順暢</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                `
-            },
-            { id: '21', date: '2026-04-15', title: '新增語音模組', tags: ['新增', '模組'], content: '<span class="log-bullet">●</span>伺服器端語音通訊模組上線，提升玩家互動體驗' },
-            { id: '20', date: '2026-04-03', title: '新增網路優化模組', tags: ['新增', '優化', '模組'], content: '<span class="log-bullet">●</span>導入網路優化模組，改善連線品質與穩定性' },
-            {
-                id: '19', date: '2026-03-25', title: '新增毒品與醫藥系統', tags: ['新增', '系統', '醫療'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="flask" class="w-4 h-4 inline-block text-cyan-400"></i> 化學工作台 — 互動方式</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>右鍵點擊類似釀造台的部件 → 放置原料</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>右鍵點擊中間櫃子 → 放入玻璃瓶</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span>右鍵點擊左邊瓶子 → 開啟藥物裝配功能</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="beaker" class="w-4 h-4 inline-block text-cyan-400"></i> 精煉配方（燃料：烈焰粉）</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>4x大麻葉 → 大麻脂</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>64x罌粟花 → 鴉片膏（100%）、納洛酮（25%）</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>1x鴉片膏 → 嗎啡（需玻璃瓶）</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>1x嗎啡 → 海洛因</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>16x牛肉 → 腎上腺素</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span>4x樺木原木 → 水楊酸</div>
-                    </div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="sprout" class="w-4 h-4 inline-block text-cyan-400"></i> 大麻種植條件</div>
-                    <div class="log-list">
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>需「大麻種子」種植在「灰燼土」上，植株為兩格高</div>
-                        <div class="text-slate-300 mb-1"><span class="log-bullet">●</span>需「紫色蛙光體」於第三格高提供光照</div>
-                        <div class="text-slate-300"><span class="log-bullet">●</span>約30分鐘成年，右鍵採收1~3個大麻葉</div>
-                    </div>
-                </div>
-                `
-            },
-            { id: '18', date: '2026-03-24', title: '資源包更新', tags: ['更新', '資源包'], content: '<span class="log-bullet">●</span>資源包內容更新' },
-            { id: '17', date: '2026-03-22', title: '資源包更新', tags: ['更新', '資源包'], content: '<span class="log-bullet">●</span>資源包內容更新' },
-            { id: '16', date: '2026-03-17', title: '增加優化、基岩連線、預加載模組', tags: ['優化', '更新', '模組'], content: '<span class="log-bullet">●</span>伺服器效能優化<br><span class="log-bullet">●</span>支援基岩版連線<br><span class="log-bullet">●</span>加入預加載模組' },
-            { id: '15', date: '2026-03-15', title: '切換核心', tags: ['更新', '伺服器'], content: '將原版server核心切換至模組服Fabric核心' },
-            { id: '14', date: '2026-03-14', title: '更新資源包', tags: ['更新', '資源包'], content: '將近期新增材質包更新' },
-            { id: '13', date: '2026-03-13', title: '問題優化', tags: ['修復'], content: '修復了伏聆獄髓的錯誤顯示' },
-            { id: '12', date: '2026-03-09', title: '新增特殊技能、問題更新', tags: ['新增', '修復'], content: '新增刀具特殊技能<br><span class="log-bullet">●</span>修復了刀柄的特殊技能異常' },
-            { id: '11', date: '2026-03-08', title: '新增資源包、物品', tags: ['新增', '修復', '資源包'], content: '新增308資源包<br><span class="log-bullet">●</span>新增獄髓剪刀<br><span class="log-bullet">●</span>修復了部分物品手持顯示異常' },
-            {
-                id: '10', date: '2026-03-07', title: '問題更新、新增物品', tags: ['修復', '新增'],
-                content: `
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="wrench" class="w-4 h-4 inline-block text-cyan-400"></i> 修復內容</div>
-                    <div class="log-list"><div class="text-slate-300 mb-2"><span class="log-bullet">●</span>修復了已知的BUG</div></div>
-                </div>
-                <div class="log-category">
-                    <div class="log-category-title"><i data-lucide="package" class="w-4 h-4 inline-block text-cyan-400"></i> 更新內容</div>
-                    <div class="log-list space-y-4">
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">工作檯類</div><div class="text-slate-400">鍛造工作台、打磨與裝配台、精煉爐、Replicater</div></div>
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">工具類</div><div class="text-slate-400">鐵製鍛造槌、鑽石製鍛造槌、獄髓製鍛造槌<br>獄髓劈斧、獄髓工兵鏟、獄髓鶴嘴斧、獄髓礦脈錘</div></div>
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">金屬礦物類</div><div class="text-slate-400 leading-relaxed">青銅錠、鋼錠、彈簧鋼錠、高碳鋼、大馬士革鋼<br>魔法粉塵、粗油、深海獄髓合金、伏聆獄髓合金、紫鋼</div></div>
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">武器類</div><div class="text-slate-400">鞭子</div></div>
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">刀柄材料</div><div class="text-slate-400 leading-relaxed">各式原木的剝皮版、線、皮革、竹子<br>剝皮櫻花木、剝皮緋紅蕈柄、剝皮扭曲蕈柄<br>樹酯磚頭、骨頭、山羊角、鸚鵡螺殼、綠寶石</div></div>
-                        <div><div class="text-cyan-500/80 text-[10px] font-bold mb-1 uppercase tracking-wider">淬火與打磨材料</div><div class="text-slate-400">水、粗油、精煉油、油</div></div>
-                    </div>
-                </div>
-                `
-            },
-            { id: '09', date: '2026-02-26', title: '緊急更新', tags: ['修復'], content: '修復了已知的BUG，由於有玩家在線使用此功能，因此當下立即更新。' },
-            { id: '08', date: '2026-02-25', title: '版本更新', tags: ['更新'], content: '伺服器更新版本更新' },
-            { id: '07', date: '2026-02-18', title: '問題優化', tags: ['修復'], content: '修復了已知的BUG' },
-            { id: '06', date: '2026-02-09', title: '問題優化', tags: ['修復'], content: '修復了已知的BUG' },
-            { id: '05', date: '2026-01-29', title: '問題優化', tags: ['修復'], content: '修復了已知的BUG' },
-            { id: '04', date: '2026-01-28', title: '新增組隊功能', tags: ['新增'], content: '新增組隊，可透過 G 開啟組隊按鈕' },
-            { id: '03', date: '2026-01-27', title: '新增傳送石碑、限高更新', tags: ['新增', '更新'], content: '新增傳送石碑，不限跨維度傳送，並且可自由合成。<br><span class="log-bullet">●</span>將原版限高更新至 448 格。' },
-            { id: '02', date: '2026-01-26', title: '新增 tpa 功能', tags: ['新增'], content: '新增傳送玩家功能，限制跨維度傳送。' },
-            { id: '01.5', date: '2026-01-25', title: '新增束口袋、記分表', tags: ['新增'], content: '新增束口袋自選顏色、上線領取功能。<br><span class="log-bullet">●</span>新增死亡、遊玩時數計分表。' },
-            { id: '01', date: '2026-01-24', title: '開服', tags: ['開服'], content: '伺服器第一天正式營運' }
-        ];
+        /* ============================================================================
+         * 1. 跨年度結構化日誌資料庫（archiveDatabase）
+         * ----------------------------------------------------------------------------
+         * 未來新增日誌只需複製以下結構化模板貼入 '2027' 或 '2026' 陣列最上方即可：
+         *
+         * {
+         *     id: '01',
+         *     date: '2027-01-01',
+         *     title: '2027 新賽季開服與系統擴充',
+         *     tags: ['新增', '系統', '潤色'], // 可選：新增、優化、修復、更新、平衡、系統、模組、醫療、開服、資源包、鍛造、金融、潤色
+         *     summary: '一句話簡介（若下方有寫 sections，此欄可省略）',
+         *     sections: [
+         *         {
+         *             title: '新增物品',
+         *             icon: 'package', // Lucide 圖示名稱
+         *             type: 'list',    // 支援：'list'（條目列表）、'subgroups'（子分類）、'achievements'（雙欄成就）、'table'（數據對比表）
+         *             items: [
+         *                 { highlight: '重點名稱', text: '詳細說明文字（支援 ==青色強調== 語法）' },
+         *                 '一般條目說明文字'
+         *             ],
+         *             note: '底部一般備註（選填）',
+         *             warning: '底部黃色警告提示（選填）'
+         *         }
+         *     ]
+         * }
+         * ============================================================================ */
 
-        const tagIcons = {
-            '更新': 'refresh-cw', '修復': 'wrench', '新增': 'plus-circle', '開服': 'power',
-            '伺服器': 'server', '平衡': 'scale', '優化': 'zap', '資源包': 'package',
-            '系統': 'cpu', '銀行': 'landmark', '模組': 'puzzle', '醫療': 'cross',
-            '鍛造': 'hammer', '金融': 'landmark'
-            //此處新增'魔法': '????'
+        // 2027 檔案庫預計開放倒數目標時間（距今 15 天，可隨時調整為實際開季日期）
+        const UPCOMING_2027_TARGET = '2026-12-25T00:00:00+08:00';
+
+        const archiveDatabase = {
+            '2026': [
+                {
+                    id: '30',
+                    date: '2026-06-28',
+                    title: '檔案庫與介面視覺潤色修飾',
+                    tags: ['潤色', '優化', '系統'],
+                    sections: [
+                        {
+                            title: '視覺與互動潤色',
+                            icon: 'sparkles',
+                            type: 'list',
+                            items: [
+                                { highlight: '跨裝置自適應排版', text: '全面優化手機、平板與桌面端檔案庫雙欄與時間軸檢視體驗' },
+                                { highlight: '全文檢索與網址定位', text: '支援內文物品關鍵字即時搜尋、上/下一篇切換與單篇日誌分享連結' },
+                                { highlight: '2027 跨年度架構擴展', text: '建置 2027 年度檔案庫切換器與上線倒數待命模組' }
+                            ],
+                            note: '檔案庫系統已全面升級為結構化資料引擎'
+                        }
+                    ]
+                },
+                {
+                    id: '29',
+                    date: '2026-06-22',
+                    title: '傷害假人更新暨鍛刀平衡更新',
+                    tags: ['新增', '平衡', '系統', '鍛造'],
+                    sections: [
+                        {
+                            title: '傷害假人系統',
+                            icon: 'target',
+                            type: 'list',
+                            items: [
+                                '蹲下+左鍵點擊腳底即可破壞假人',
+                                '配方：任意玩家頭顱 + 2x黃色旗幟 + 標靶'
+                            ],
+                            subNote: '未來補上：破圖材質、10秒DPS計算、穿裝備與特殊效果、更換皮膚',
+                            note: '感謝 InperialStorm 提供大家毆打'
+                        },
+                        {
+                            title: '鍛刀平衡性調整',
+                            icon: 'hammer',
+                            type: 'list',
+                            items: [
+                                '水淬完美溫度改為標準溫度 ==±2==（共5個整數）',
+                                '精煉油完美溫度改為標準溫度 ==±3==（共7個整數）',
+                                '刀胚放置降溫期望值：每秒2（條件） / 每秒1',
+                                '鐵鎚敲擊降溫僅在100度以上作用',
+                                '調低失誤分數範圍的扣分倍率',
+                                '新增降溫方法：手持刷子右鍵加速降溫（機率扣耐久）',
+                                '副手持雪球可大量降溫（不超過10度），消耗雪球'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '28',
+                    date: '2026-05-31',
+                    title: '大麻、鍛刀平衡性更新',
+                    tags: ['平衡', '更新', '新增', '鍛造', '醫療'],
+                    sections: [
+                        {
+                            title: '新增物品',
+                            icon: 'package',
+                            type: 'list',
+                            items: [
+                                { highlight: '小熊軟糖', text: '於化學工作台合成（若未看見請打掉重放）' },
+                                { highlight: '爆米香大砲', text: '需32個大麻種子，普通營火5分鐘加熱（靈魂營火減半）' },
+                                { highlight: '大麻爆米香', text: '大麻餅乾 Pro Max 版，蹲下+左鍵從營火上破壞' }
+                            ]
+                        },
+                        {
+                            title: '鍛刀平衡',
+                            icon: 'scale',
+                            type: 'list',
+                            items: [
+                                '刀劍鋒利度運算從==加成運算==改為==乘法運算==',
+                                '不同刀形間的傷害差距擴大',
+                                '更改刀坯的基礎鋒利度值',
+                                '專家以上鍛刀者可看見更多資訊',
+                                '新增技能：大劍「守護之盾（輕）」、大劍「震地裂擊（重）」、打刀「拔刀斬（重）」'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '27',
+                    date: '2026-05-25',
+                    title: '傳送石碑改版',
+                    tags: ['更新', '系統'],
+                    sections: [
+                        {
+                            title: '新版傳送石碑',
+                            icon: 'landmark',
+                            type: 'list',
+                            items: [
+                                '蹲下點擊進入設定模式（==僅擁有者==）',
+                                '自動搜尋約可容納 ==12×6 = 72個格子==',
+                                '石碑放出後自動綁定擁有者網域',
+                                '個人網域可隨時切換，切換後記得同步石碑',
+                                '建議汰換時在家中留一個舊版，方便傳送至偏遠地方'
+                            ],
+                            note: '若想偷偷藏地點，記得在設定介面把網域拔除'
+                        }
+                    ]
+                },
+                {
+                    id: '26',
+                    date: '2026-05-10',
+                    title: '更新綠寶石銀行',
+                    tags: ['更新', '銀行', '系統'],
+                    sections: [
+                        {
+                            title: '新增成就',
+                            icon: 'trophy',
+                            type: 'achievements',
+                            items: [
+                                { icon: 'trophy', name: '勞斯萊斯幻想', desc: '儲存1綠寶石' },
+                                { icon: 'trophy', name: '隨身攜帶貴重物品', desc: '儲存1,000綠寶石' },
+                                { icon: 'trophy', name: '林宜慶大少爺', desc: '儲存1萬綠寶石' },
+                                { icon: 'trophy', name: '勞斯萊斯幻影', desc: '儲存10萬綠寶石' },
+                                { icon: 'trophy', name: '中央銀行', desc: '儲存超過50萬綠寶石' },
+                                { icon: 'trophy', name: '美元霸權', desc: '儲存100萬綠寶石' },
+                                { icon: 'badge', name: '羊金錢', desc: '轉帳給allen' },
+                                { icon: 'heart-handshake', name: '香油錢', desc: '轉帳給服主或創世神任意金額' },
+                                { icon: 'landmark', name: '政治獻金', desc: '轉帳給經濟部長210萬綠寶石' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '25',
+                    date: '2026-05-09',
+                    title: '升級到26.1.2\n新增伺服器端JEI、WTHIT',
+                    tags: ['更新', '伺服器', '模組'],
+                    sections: [
+                        {
+                            title: '版本升級',
+                            icon: 'arrow-up-circle',
+                            type: 'list',
+                            items: ['伺服器版本升級至 ==26.1.2==']
+                        },
+                        {
+                            title: '新增模組',
+                            icon: 'puzzle',
+                            type: 'list',
+                            items: ['新增伺服器端JEI與WTHIT模組，提升玩家便利性']
+                        }
+                    ]
+                },
+                {
+                    id: '24',
+                    date: '2026-05-07',
+                    title: '新增綠寶石銀行',
+                    tags: ['新增', '銀行', '系統'],
+                    sections: [
+                        {
+                            title: '功能說明',
+                            icon: 'vault',
+                            type: 'list',
+                            items: [
+                                '只能儲存==一般綠寶石==',
+                                '可轉帳，轉帳代碼與TPA代碼相同',
+                                '收款人離線時，上線後收到入帳通知'
+                            ],
+                            warning: '轉帳錯人本功能一概不負責，請仔細檢查對方銀行帳號'
+                        }
+                    ]
+                },
+                {
+                    id: '23',
+                    date: '2026-04-22',
+                    title: '新增通用菜單、TPA介面更改',
+                    tags: ['新增', '更新', '系統', '潤色'],
+                    sections: [
+                        {
+                            title: '菜單替代物',
+                            icon: 'menu',
+                            type: 'list',
+                            items: ['為基岩版玩家提供方便，手持右鍵即可有Java版G鍵相同效果']
+                        },
+                        {
+                            title: 'TPA介面更改',
+                            icon: 'arrow-right-left',
+                            type: 'list',
+                            items: [
+                                '自動搜尋移至最上方，方便選擇',
+                                '增加「回應傳送邀請」按鈕（基岩版必須使用此方案）'
+                            ]
+                        },
+                        {
+                            title: '修復',
+                            icon: 'wrench',
+                            type: 'list',
+                            items: ['修復精煉爐無法正常生產精煉油的問題']
+                        }
+                    ]
+                },
+                {
+                    id: '22',
+                    date: '2026-04-18',
+                    title: '大麻運算優化',
+                    tags: ['優化', '更新', '醫療'],
+                    sections: [
+                        {
+                            title: '效能測試數據（R9 9900X · 12GB RAM）',
+                            icon: 'cpu',
+                            type: 'table',
+                            headers: ['測試組別', 'CPU', 'RAM最大', '延遲', '體感'],
+                            rows: [
+                                [{ text: '原算法' }, { text: '22%', status: 'ok' }, { text: '7.2GB', status: 'ok' }, { text: '18ms', status: 'bad' }, { text: '明顯鈍感' }],
+                                [{ text: '新算法', bold: true }, { text: '20%', status: 'good' }, { text: '5.4GB', status: 'good' }, { text: '8ms', status: 'good' }, { text: '少有鈍感' }],
+                                [{ text: '停止大麻運算' }, { text: '20%', status: 'good' }, { text: '5.2GB', status: 'good' }, { text: '8ms', status: 'good' }, { text: '順暢' }],
+                                [{ text: '消除大麻實體' }, { text: '21%', status: 'good' }, { text: '4.8GB', status: 'good' }, { text: '6ms', status: 'good' }, { text: '順暢' }]
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '21',
+                    date: '2026-04-15',
+                    title: '新增語音模組',
+                    tags: ['新增', '模組'],
+                    summary: '伺服器端語音通訊模組上線，提升玩家互動體驗'
+                },
+                {
+                    id: '20',
+                    date: '2026-04-03',
+                    title: '新增網路優化模組',
+                    tags: ['新增', '優化', '模組'],
+                    summary: '導入網路優化模組，改善連線品質與穩定性'
+                },
+                {
+                    id: '19',
+                    date: '2026-03-25',
+                    title: '新增毒品與醫藥系統',
+                    tags: ['新增', '系統', '醫療'],
+                    sections: [
+                        {
+                            title: '化學工作台 — 互動方式',
+                            icon: 'flask-conical',
+                            type: 'list',
+                            items: [
+                                '右鍵點擊類似釀造台的部件 → 放置原料',
+                                '右鍵點擊中間櫃子 → 放入玻璃瓶',
+                                '右鍵點擊左邊瓶子 → 開啟藥物裝配功能'
+                            ]
+                        },
+                        {
+                            title: '精煉配方（燃料：烈焰粉）',
+                            icon: 'beaker',
+                            type: 'list',
+                            items: [
+                                '4x大麻葉 → 大麻脂',
+                                '64x罌粟花 → 鴉片膏（100%）、納洛酮（25%）',
+                                '1x鴉片膏 → 嗎啡（需玻璃瓶）',
+                                '1x嗎啡 → 海洛因',
+                                '16x牛肉 → 腎上腺素',
+                                '4x樺木原木 → 水楊酸'
+                            ]
+                        },
+                        {
+                            title: '大麻種植條件',
+                            icon: 'sprout',
+                            type: 'list',
+                            items: [
+                                '需「大麻種子」種植在「灰燼土」上，植株為兩格高',
+                                '需「紫色蛙光體」於第三格高提供光照',
+                                '約30分鐘成年，右鍵採收1~3個大麻葉'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '18',
+                    date: '2026-03-24',
+                    title: '資源包更新',
+                    tags: ['更新', '資源包'],
+                    summary: '資源包內容更新'
+                },
+                {
+                    id: '17',
+                    date: '2026-03-22',
+                    title: '資源包更新',
+                    tags: ['更新', '資源包'],
+                    summary: '資源包內容更新'
+                },
+                {
+                    id: '16',
+                    date: '2026-03-17',
+                    title: '增加優化、基岩連線、預加載模組',
+                    tags: ['優化', '更新', '模組'],
+                    sections: [
+                        {
+                            title: '系統更新項目',
+                            icon: 'zap',
+                            type: 'list',
+                            items: [
+                                '伺服器效能優化',
+                                '支援基岩版連線',
+                                '加入預加載模組'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '15',
+                    date: '2026-03-15',
+                    title: '切換核心',
+                    tags: ['更新', '伺服器'],
+                    summary: '將原版server核心切換至模組服Fabric核心'
+                },
+                {
+                    id: '14',
+                    date: '2026-03-14',
+                    title: '更新資源包',
+                    tags: ['更新', '資源包', '潤色'],
+                    summary: '將近期新增材質包更新'
+                },
+                {
+                    id: '13',
+                    date: '2026-03-13',
+                    title: '問題優化',
+                    tags: ['修復', '潤色'],
+                    summary: '修復了伏聆獄髓的錯誤顯示'
+                },
+                {
+                    id: '12',
+                    date: '2026-03-09',
+                    title: '新增特殊技能、問題更新',
+                    tags: ['新增', '修復'],
+                    sections: [
+                        {
+                            title: '更新細項',
+                            icon: 'sparkles',
+                            type: 'list',
+                            items: [
+                                '新增刀具特殊技能',
+                                '修復了刀柄的特殊技能異常'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '11',
+                    date: '2026-03-08',
+                    title: '新增資源包、物品',
+                    tags: ['新增', '修復', '資源包', '潤色'],
+                    sections: [
+                        {
+                            title: '更新細項',
+                            icon: 'package',
+                            type: 'list',
+                            items: [
+                                '新增308資源包',
+                                '新增獄髓剪刀',
+                                '修復了部分物品手持顯示異常'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '10',
+                    date: '2026-03-07',
+                    title: '問題更新、新增物品',
+                    tags: ['修復', '新增'],
+                    sections: [
+                        {
+                            title: '修復內容',
+                            icon: 'wrench',
+                            type: 'list',
+                            items: ['修復了已知的BUG']
+                        },
+                        {
+                            title: '更新內容',
+                            icon: 'package',
+                            type: 'subgroups',
+                            groups: [
+                                { label: '工作檯類', lines: ['鍛造工作台、打磨與裝配台、精煉爐、Replicater'] },
+                                { label: '工具類', lines: ['鐵製鍛造槌、鑽石製鍛造槌、獄髓製鍛造槌', '獄髓劈斧、獄髓工兵鏟、獄髓鶴嘴斧、獄髓礦脈錘'] },
+                                { label: '金屬礦物類', lines: ['青銅錠、鋼錠、彈簧鋼錠、高碳鋼、大馬士革鋼', '魔法粉塵、粗油、深海獄髓合金、伏聆獄髓合金、紫鋼'] },
+                                { label: '武器類', lines: ['鞭子'] },
+                                { label: '刀柄材料', lines: ['各式原木的剝皮版、線、皮革、竹子', '剝皮櫻花木、剝皮緋紅蕈柄、剝皮扭曲蕈柄', '樹酯磚頭、骨頭、山羊角、鸚鵡螺殼、綠寶石'] },
+                                { label: '淬火與打磨材料', lines: ['水、粗油、精煉油、油'] }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '09',
+                    date: '2026-02-26',
+                    title: '緊急更新',
+                    tags: ['修復'],
+                    summary: '修復了已知的BUG，由於有玩家在線使用此功能，因此當下立即更新。'
+                },
+                {
+                    id: '08',
+                    date: '2026-02-25',
+                    title: '版本更新',
+                    tags: ['更新'],
+                    summary: '伺服器更新版本更新'
+                },
+                {
+                    id: '07',
+                    date: '2026-02-18',
+                    title: '問題優化',
+                    tags: ['修復'],
+                    summary: '修復了已知的BUG'
+                },
+                {
+                    id: '06',
+                    date: '2026-02-09',
+                    title: '問題優化',
+                    tags: ['修復'],
+                    summary: '修復了已知的BUG'
+                },
+                {
+                    id: '05',
+                    date: '2026-01-29',
+                    title: '問題優化',
+                    tags: ['修復'],
+                    summary: '修復了已知的BUG'
+                },
+                {
+                    id: '04',
+                    date: '2026-01-28',
+                    title: '新增組隊功能',
+                    tags: ['新增'],
+                    summary: '新增組隊，可透過 G 開啟組隊按鈕'
+                },
+                {
+                    id: '03',
+                    date: '2026-01-27',
+                    title: '新增傳送石碑、限高更新',
+                    tags: ['新增', '更新'],
+                    sections: [
+                        {
+                            title: '新增與調整',
+                            icon: 'plus-circle',
+                            type: 'list',
+                            items: [
+                                '新增傳送石碑，不限跨維度傳送，並且可自由合成。',
+                                '將原版限高更新至 ==448 格==。'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '02',
+                    date: '2026-01-26',
+                    title: '新增 tpa 功能',
+                    tags: ['新增'],
+                    summary: '新增傳送玩家功能，限制跨維度傳送。'
+                },
+                {
+                    id: '01.5',
+                    date: '2026-01-25',
+                    title: '新增束口袋、記分表',
+                    tags: ['新增'],
+                    sections: [
+                        {
+                            title: '新增系統',
+                            icon: 'plus-circle',
+                            type: 'list',
+                            items: [
+                                '新增束口袋自選顏色、上線領取功能。',
+                                '新增死亡、遊玩時數計分表。'
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: '01',
+                    date: '2026-01-24',
+                    title: '開服',
+                    tags: ['開服'],
+                    summary: '伺服器第一天正式營運'
+                }
+            ],
+
+            /* ============================================================================
+             * 2027 年度檔案庫（目前為空陣列，將在 15 天後啟用；填入第一筆物件後將自動切換為完整日誌模式）
+             * ============================================================================ */
+            '2027': [
+                // 範例格式（取消註解並修改即可立即上線）：
+                // {
+                //     id: '01',
+                //     date: '2027-01-01',
+                //     title: '2027 新年度伺服器更新',
+                //     tags: ['新增', '系統', '潤色'],
+                //     sections: [
+                //         {
+                //             title: '年度新內容',
+                //             icon: 'sparkles',
+                //             type: 'list',
+                //             items: [
+                //                 { highlight: '全新系統', text: '輸入更新說明文字' }
+                //             ]
+                //         }
+                //     ]
+                // }
+            ]
         };
+
+        /* ============================================================================
+         * 2. 圖示映射與全域狀態
+         * ============================================================================ */
+        const tagIcons = {
+            '更新': 'refresh-cw',
+            '修復': 'wrench',
+            '新增': 'plus-circle',
+            '開服': 'power',
+            '伺服器': 'server',
+            '平衡': 'scale',
+            '優化': 'zap',
+            '資源包': 'package',
+            '系統': 'cpu',
+            '銀行': 'landmark',
+            '模組': 'puzzle',
+            '醫療': 'cross',
+            '鍛造': 'hammer',
+            '金融': 'landmark',
+            '潤色': 'sparkles'
+        };
+
         const tagGlowCategories = ['開服', '伺服器'];
 
-        let activeId = '29', filterType = '全部', searchQuery = '';
+        let currentYear = '2026';
+        let activeId = '30';
+        let filterType = '全部';
+        let searchQuery = '';
+        let filterExpanded = false;
+        let countdownTimerId = null;
 
-        let lastScrollTop = 0;
-        const navbar = document.getElementById('navbar');
-        window.addEventListener('scroll', () => {
-            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            if (scrollTop > lastScrollTop && scrollTop > 60) navbar.classList.add('nav-hidden');
-            else navbar.classList.remove('nav-hidden');
-            lastScrollTop = scrollTop;
-        });
+        /* ============================================================================
+         * 3. 結構化資料解析與安全渲染引擎（支援 ==強調== 与 \n 換行）
+         * ============================================================================ */
+        function escapeHtml(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
 
-        function renderFilters() {
-            const rows = [
-                [{ label: '全部', icon: 'layout-grid' }],
-                [
-                    { label: '新增', icon: 'plus-circle' }, { label: '優化', icon: 'zap' },
-                    { label: '修復', icon: 'wrench' }, { label: '更新', icon: 'refresh-cw' }
-                ],
-                [
-                    { label: '平衡', icon: 'scale' }, { label: '系統', icon: 'cpu' },
-                    { label: '模組', icon: 'puzzle' }, { label: '醫療', icon: 'cross' }
-                ],
-                [
-                    { label: '開服', icon: 'power' }, { label: '資源包', icon: 'package' },
-                    { label: '鍛造', icon: 'hammer' }, { label: '金融', icon: 'landmark' }
-                ]
-            ];
-            const container = document.getElementById('filter-container');
-            container.innerHTML = rows.map((row, index) => {
-                const rowClass = index === 0 ? '' : 'filter-row-hidden';
-                const cols = row.length === 1 ? 'grid-cols-1' : 'grid-cols-4';
-                return `<div class="grid ${cols} gap-1.5 md:gap-2 mb-2 ${rowClass}">
-                    ${row.map(btn => `
-                        <button onclick="setFilter('${btn.label}')" class="filter-btn flex flex-col items-center justify-center py-2 md:py-3 rounded-xl border ${filterType === btn.label ? 'active' : 'bg-white/5 border-white/10 text-slate-500 hover:border-white/20'}">
-                            <i data-lucide="${btn.icon}" class="w-3.5 h-3.5 md:w-4 md:h-4 mb-1 md:mb-1.5"></i>
-                            <span class="text-[8px] md:text-[9px] font-bold tracking-tighter">${btn.label}</span>
-                        </button>
-                    `).join('')}
-                </div>`;
+        function formatRichText(raw) {
+            if (!raw) return '';
+            let safe = escapeHtml(raw);
+            // 支援 ==青色粗體強調== 語法
+            safe = safe.replace(/==(.+?)==/g, '<span class="text-cyan-400 font-bold">$1</span>');
+            // 支援 \n 換行
+            safe = safe.replace(/\n/g, '<br>');
+            return safe;
+        }
+
+        function formatTitleHtml(title) {
+            return escapeHtml(title).replace(/\n/g, '<br>');
+        }
+
+        function formatTitlePlain(title) {
+            return title.replace(/\n/g, ' ');
+        }
+
+        // 將結構化日誌渲染為精緻 HTML
+        function renderStructuredBody(log) {
+            if (!log.sections || log.sections.length === 0) {
+                return `<div class="text-slate-300 leading-relaxed"><span class="log-bullet">●</span>${formatRichText(log.summary || '')}</div>`;
+            }
+
+            return log.sections.map(sec => {
+                const iconHtml = `<i data-lucide="${escapeHtml(sec.icon || 'layers')}" class="w-4 h-4 inline-block text-cyan-400 shrink-0"></i>`;
+                let bodyHtml = '';
+
+                if (sec.type === 'achievements') {
+                    bodyHtml = `
+                        <div class="achievement-list">
+                            ${(sec.items || []).map(ach => `
+                                <div class="achievement-item">
+                                    <i data-lucide="${escapeHtml(ach.icon || 'trophy')}"></i>
+                                    <div>
+                                        <span class="text-white font-semibold">${escapeHtml(ach.name)}</span>
+                                        <span class="text-slate-400"> — ${formatRichText(ach.desc)}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (sec.type === 'table') {
+                    bodyHtml = `
+                        <div class="perf-mini-table-wrap">
+                            <table class="perf-mini-table">
+                                <thead>
+                                    <tr>${(sec.headers || []).map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+                                </thead>
+                                <tbody>
+                                    ${(sec.rows || []).map(row => `
+                                        <tr>
+                                            ${row.map(cell => {
+                                                const obj = typeof cell === 'string' ? { text: cell } : cell;
+                                                const cls = obj.status === 'good' ? 'val-good' : obj.status === 'ok' ? 'val-ok' : obj.status === 'bad' ? 'val-bad' : '';
+                                                const content = obj.bold ? `<strong>${escapeHtml(obj.text)}</strong>` : escapeHtml(obj.text);
+                                                return `<td class="${cls}">${content}</td>`;
+                                            }).join('')}
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else if (sec.type === 'subgroups') {
+                    bodyHtml = `
+                        <div class="log-list space-y-4">
+                            ${(sec.groups || []).map(grp => `
+                                <div>
+                                    <div class="text-cyan-400/90 text-[11px] font-mono font-bold mb-1 uppercase tracking-wider">${escapeHtml(grp.label)}</div>
+                                    <div class="text-slate-300 text-sm md:text-base leading-relaxed">
+                                        ${(grp.lines || []).map(l => formatRichText(l)).join('<br>')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    // 預設 'list'
+                    const itemsHtml = (sec.items || []).map(item => {
+                        if (typeof item === 'string') {
+                            return `<div class="text-slate-300 mb-2 last:mb-0"><span class="log-bullet">●</span>${formatRichText(item)}</div>`;
+                        }
+                        return `<div class="text-slate-300 mb-2 last:mb-0"><span class="log-bullet">●</span><span class="text-cyan-400 font-bold">${escapeHtml(item.highlight)}</span> — ${formatRichText(item.text)}</div>`;
+                    }).join('');
+
+                    const subNoteHtml = sec.subNote
+                        ? `<div class="text-slate-400 text-xs md:text-sm mt-2">${formatRichText(sec.subNote)}</div>`
+                        : '';
+                    const noteHtml = sec.note
+                        ? `<div class="text-slate-500 text-xs flex items-center gap-1.5 mt-2.5"><i data-lucide="info" class="w-3.5 h-3.5 inline-block text-cyan-500/70 shrink-0"></i><span>${formatRichText(sec.note)}</span></div>`
+                        : '';
+                    const warnHtml = sec.warning
+                        ? `<div class="text-amber-300/80 text-xs flex items-center gap-1.5 mt-2.5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 inline-block text-amber-400 shrink-0"></i><span>${formatRichText(sec.warning)}</span></div>`
+                        : '';
+
+                    bodyHtml = `<div class="log-list">${itemsHtml}${subNoteHtml}${noteHtml}${warnHtml}</div>`;
+                }
+
+                return `
+                    <div class="log-category">
+                        <div class="log-category-title">${iconHtml}<span>${escapeHtml(sec.title)}</span></div>
+                        ${bodyHtml}
+                    </div>
+                `;
             }).join('');
-            lucide.createIcons();
+        }
+
+        // 提取純文字（供時間軸摘要與全文搜尋使用）
+        function getPlainText(log) {
+            const parts = [log.id, log.date, formatTitlePlain(log.title), ...(log.tags || [])];
+            if (log.summary) parts.push(log.summary);
+            if (log.sections) {
+                log.sections.forEach(sec => {
+                    if (sec.title) parts.push(sec.title);
+                    if (sec.note) parts.push(sec.note);
+                    if (sec.warning) parts.push(sec.warning);
+                    if (sec.subNote) parts.push(sec.subNote);
+                    if (sec.items) {
+                        sec.items.forEach(it => {
+                            if (typeof it === 'string') parts.push(it);
+                            else parts.push(it.highlight || '', it.text || '', it.name || '', it.desc || '');
+                        });
+                    }
+                    if (sec.groups) {
+                        sec.groups.forEach(g => parts.push(g.label || '', ...(g.lines || [])));
+                    }
+                    if (sec.rows) {
+                        sec.rows.forEach(r => r.forEach(c => parts.push(typeof c === 'string' ? c : (c.text || ''))));
+                    }
+                });
+            }
+            return parts.join(' ').replace(/==/g, '');
+        }
+
+        function getSnippetText(log) {
+            if (log.summary) return log.summary.replace(/==/g, '');
+            if (log.sections && log.sections.length > 0) {
+                const first = log.sections[0];
+                if (first.type === 'achievements' && first.items) {
+                    return first.items.map(a => `${a.name}（${a.desc}）`).join('、');
+                }
+                if (first.type === 'table') {
+                    return `${first.title} — 效能測試與數據對比分析`;
+                }
+                if (first.type === 'subgroups' && first.groups) {
+                    return first.groups.map(g => `${g.label}：${g.lines.join(' ')}`).join(' · ');
+                }
+                if (first.items) {
+                    return first.items.map(it => typeof it === 'string' ? it : `${it.highlight}：${it.text}`).join(' · ').replace(/==/g, '');
+                }
+            }
+            return '';
+        }
+
+        /* ============================================================================
+         * 4. 篩選器、左側列表、右側詳情與時間軸渲染
+         * ============================================================================ */
+        function getCurrentLogs() {
+            return archiveDatabase[currentYear] || [];
+        }
+
+        function getFilteredLogs() {
+            const logs = getCurrentLogs();
+            const q = searchQuery.trim().toLowerCase();
+            return logs.filter(log => {
+                if (!matchesFilter(log)) return false;
+                if (!q) return true;
+                return getPlainText(log).toLowerCase().includes(q);
+            });
         }
 
         function matchesFilter(log) {
             if (filterType === '全部') return true;
-            const map = { '醫療': '醫療', '鍛造': '鍛造', '金融': '銀行', '系統': ['系統', '銀行', '模組'] };
-            if (map[filterType]) {
-                const targets = Array.isArray(map[filterType]) ? map[filterType] : [map[filterType]];
-                return log.tags.some(t => targets.includes(t));
+            const map = {
+                '金融': ['銀行', '金融'],
+                '系統': ['系統', '銀行', '模組']
+            };
+            const targets = map[filterType] || [filterType];
+            return (log.tags || []).some(t => targets.includes(t));
+        }
+
+        function renderFilters() {
+            const rows = [
+                [
+                    { label: '全部', icon: 'layout-grid', span: 'col-span-3' },
+                    { label: filterExpanded ? '收起' : '更多篩選', icon: filterExpanded ? 'chevron-up' : 'sliders-horizontal', isToggle: true, span: 'col-span-1' }
+                ],
+                [
+                    { label: '新增', icon: 'plus-circle' },
+                    { label: '優化', icon: 'zap' },
+                    { label: '修復', icon: 'wrench' },
+                    { label: '更新', icon: 'refresh-cw' }
+                ],
+                [
+                    { label: '潤色', icon: 'sparkles' },
+                    { label: '平衡', icon: 'scale' },
+                    { label: '系統', icon: 'cpu' },
+                    { label: '模組', icon: 'puzzle' }
+                ],
+                [
+                    { label: '醫療', icon: 'cross' },
+                    { label: '開服', icon: 'power' },
+                    { label: '資源包', icon: 'package' },
+                    { label: '鍛造', icon: 'hammer' }
+                ],
+                [
+                    { label: '金融', icon: 'landmark', span: 'col-span-4' }
+                ]
+            ];
+
+            const container = document.getElementById('filter-container');
+            if (filterExpanded) container.classList.add('expanded');
+            else container.classList.remove('expanded');
+
+            container.innerHTML = rows.map((row, index) => {
+                const rowClass = index === 0 ? '' : 'filter-row-hidden';
+                return `<div class="grid grid-cols-4 gap-1.5 mb-1.5 ${rowClass}">
+                    ${row.map(btn => {
+                        if (btn.isToggle) {
+                            return `
+                                <button type="button" onclick="toggleFilterDrawer()" class="${btn.span || ''} filter-btn flex flex-col items-center justify-center py-2 rounded-xl border bg-cyan-500/[0.06] border-cyan-500/25 text-cyan-400 hover:bg-cyan-500/15">
+                                    <i data-lucide="${btn.icon}" class="w-3.5 h-3.5 mb-1"></i>
+                                    <span class="text-[9px] font-bold tracking-tighter">${btn.label}</span>
+                                </button>
+                            `;
+                        }
+                        const isActive = filterType === btn.label;
+                        return `
+                            <button type="button" onclick="setFilter('${btn.label}')" class="${btn.span || ''} filter-btn flex flex-col items-center justify-center py-2 rounded-xl border ${isActive ? 'active' : 'bg-white/[0.03] border-white/10 text-slate-400 hover:border-white/20 hover:text-slate-200'}">
+                                <i data-lucide="${btn.icon}" class="w-3.5 h-3.5 mb-1"></i>
+                                <span class="text-[9px] font-bold tracking-tighter">${btn.label}</span>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>`;
+            }).join('');
+
+            lucide.createIcons({ root: container });
+        }
+
+        function renderTagIcon(tag, isActive) {
+            const alwaysGlow = tagGlowCategories.includes(tag);
+            const isPolish = tag === '潤色';
+            let styleClass = 'bg-white/5 border-white/10 text-slate-500';
+            if (alwaysGlow) {
+                styleClass = 'special-glow';
+            } else if (isPolish) {
+                styleClass = isActive ? 'polish-glow' : 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400/80';
+            } else if (isActive) {
+                styleClass = 'bg-cyan-500/20 border-cyan-400/45 text-cyan-400';
             }
-            return log.tags.some(tag => tag === filterType);
+            return `<div title="${escapeHtml(tag)}" class="tag-icon-box w-6 h-6 md:w-7 md:h-7 flex items-center justify-center rounded-md border transition-all duration-300 ${styleClass}" data-tag="${escapeHtml(tag)}">
+                <i data-lucide="${tagIcons[tag] || 'hash'}" class="w-3.5 h-3.5"></i>
+            </div>`;
         }
 
         function renderCardList() {
-            const filtered = changelogData.filter(log => matchesFilter(log) && (log.title.toLowerCase().includes(searchQuery.toLowerCase()) || log.date.includes(searchQuery)));
+            const logs = getCurrentLogs();
+            const filtered = getFilteredLogs();
             const listEl = document.getElementById('card-list');
+
+            document.getElementById('filter-status-text').innerText = `分類：${filterType}`;
+            document.getElementById('result-count-text').innerText = `${filtered.length} / ${logs.length} 筆`;
+
+            if (logs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 rounded-2xl border border-dashed border-cyan-500/20 bg-cyan-500/[0.02] text-center space-y-2">
+                        <div class="text-cyan-400 font-mono text-xs font-bold tracking-wider">STANDBY · ${currentYear}</div>
+                        <p class="text-slate-500 text-xs leading-relaxed">${currentYear} 年度日誌即將啟用，敬請期待。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 rounded-2xl border border-white/5 bg-white/[0.02] text-center space-y-3">
+                        <p class="text-slate-400 text-xs">找不到符合「${escapeHtml(searchQuery || filterType)}」的日誌</p>
+                        <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono hover:bg-cyan-500/25 transition-colors">
+                            重置搜尋與篩選
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
             listEl.innerHTML = filtered.map(log => {
                 const isActive = activeId === log.id;
-                const allTags = [...log.tags];
+                const allTags = [...(log.tags || [])];
                 const tagCount = allTags.length;
 
                 let tagsHtml = '';
@@ -605,110 +1452,259 @@
                             <div class="flex flex-col gap-1">${renderTagIcon(allTags[0], isActive)}${renderTagIcon(allTags[1], isActive)}</div>
                         </div>`;
                 } else {
-                    tagsHtml = `<div class="grid grid-cols-2 gap-1">${allTags.slice(0,4).map(tag => renderTagIcon(tag, isActive)).join('')}</div>`;
+                    tagsHtml = `<div class="grid grid-cols-2 gap-1">${allTags.slice(0, 4).map(tag => renderTagIcon(tag, isActive)).join('')}</div>`;
                 }
 
                 return `
-                <div onclick="setActive('${log.id}')" class="list-card p-4 md:p-5 rounded-2xl border relative group ${isActive ? 'card-active' : 'bg-white/[0.02] border-white/5 hover:border-white/10'}">
+                <div data-card-id="${escapeHtml(log.id)}" onclick="setActive('${escapeHtml(log.id)}')" class="list-card p-3.5 md:p-4 rounded-2xl border relative group ${isActive ? 'card-active' : 'bg-white/[0.02] border-white/5'}">
                     <div class="flex flex-col pr-14">
-                        <span class="text-[9px] md:text-[10px] font-mono tracking-widest ${isActive ? 'text-cyan-400' : 'text-slate-600'} mb-1">${log.date}</span>
-                        <span class="font-bold text-xs md:text-sm tracking-tight ${isActive ? 'text-white' : 'text-slate-400'} line-clamp-2">${log.title}</span>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="card-date text-[10px] font-mono tracking-widest ${isActive ? 'text-cyan-400' : 'text-slate-500'}">${escapeHtml(log.date)}</span>
+                            <span class="text-[9px] font-mono text-slate-600">#${escapeHtml(log.id)}</span>
+                        </div>
+                        <span class="card-title font-bold text-xs md:text-sm tracking-tight ${isActive ? 'text-white' : 'text-slate-300'} line-clamp-2">${formatTitlePlain(log.title)}</span>
                     </div>
-                    <div class="absolute top-1/2 right-3 md:right-4 -translate-y-1/2">
+                    <div class="absolute top-1/2 right-3 md:right-3.5 -translate-y-1/2">
                         ${tagsHtml}
                     </div>
                 </div>
                 `;
             }).join('');
-            lucide.createIcons();
+
+            lucide.createIcons({ root: listEl });
         }
 
-        function renderTagIcon(tag, isActive) {
-            const alwaysGlow = tagGlowCategories.includes(tag);
-            const glowClass = alwaysGlow ? 'special-glow' : (isActive ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-400' : 'bg-white/5 border-white/10 text-slate-600');
-            return `<div class="w-6 h-6 md:w-7 md:h-7 flex items-center justify-center rounded-md border transition-all duration-300 ${glowClass}">
-                <i data-lucide="${tagIcons[tag] || 'hash'}" class="w-3.5 h-3.5 md:w-4 md:h-4"></i>
-            </div>`;
-        }
+        // 輕量更新選中狀態（避免整排重建 DOM 與全頁重繪 Lucide）
+        function syncActiveStyles() {
+            document.querySelectorAll('.list-card').forEach(card => {
+                const isMatch = card.dataset.cardId === activeId;
+                card.classList.toggle('card-active', isMatch);
+                card.classList.toggle('bg-white/[0.02]', !isMatch);
+                card.classList.toggle('border-white/5', !isMatch);
 
-        function scrollToTimelineItem(id) {
-            const target = document.getElementById(`timeline-item-${id}`);
-            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function updateTimelineHighlight() {
-            document.querySelectorAll('.time-tree-item').forEach(el => {
-                if (el.dataset.id === activeId) {
-                    el.classList.add('timeline-item-active');
-                } else {
-                    el.classList.remove('timeline-item-active');
+                const dateEl = card.querySelector('.card-date');
+                const titleEl = card.querySelector('.card-title');
+                if (dateEl) {
+                    dateEl.classList.toggle('text-cyan-400', isMatch);
+                    dateEl.classList.toggle('text-slate-500', !isMatch);
                 }
+                if (titleEl) {
+                    titleEl.classList.toggle('text-white', isMatch);
+                    titleEl.classList.toggle('text-slate-300', !isMatch);
+                }
+                card.querySelectorAll('.tag-icon-box').forEach(box => {
+                    const tag = box.dataset.tag;
+                    if (tagGlowCategories.includes(tag)) return;
+                    if (tag === '潤色') {
+                        box.className = `tag-icon-box w-6 h-6 md:w-7 md:h-7 flex items-center justify-center rounded-md border transition-all duration-300 ${isMatch ? 'polish-glow' : 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400/80'}`;
+                    } else {
+                        box.className = `tag-icon-box w-6 h-6 md:w-7 md:h-7 flex items-center justify-center rounded-md border transition-all duration-300 ${isMatch ? 'bg-cyan-500/20 border-cyan-400/45 text-cyan-400' : 'bg-white/5 border-white/10 text-slate-500'}`;
+                    }
+                });
+            });
+
+            document.querySelectorAll('.time-tree-item').forEach(el => {
+                el.classList.toggle('timeline-item-active', el.dataset.id === activeId);
             });
         }
 
-        function highlightDot(id) {
-            const dot = document.getElementById(`dot-${id}`);
-            if (dot) dot.classList.add('dot-hover-glow');
-        }
-        function unhighlightDot(id) {
-            const dot = document.getElementById(`dot-${id}`);
-            if (dot) dot.classList.remove('dot-hover-glow');
-        }
-
         function renderDetail() {
-            const data = changelogData.find(l => l.id === activeId);
-            if (!data) return;
-            document.getElementById('display-title-main').innerHTML = data.title;
-            document.getElementById('display-year').innerText = data.date.split('-')[0];
-            document.getElementById('detail-content').innerHTML = `
-            <div class="detail-fade-in glass-panel p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] relative shadow-2xl overflow-hidden border-cyan-500/10">
-                <div class="absolute -bottom-10 -right-10 opacity-[0.03]"><i data-lucide="file-text" class="w-60 h-60 md:w-80 md:h-80"></i></div>
-                <div class="relative z-10 space-y-4 md:space-y-6">
-                    <div class="flex items-center gap-2 md:gap-4 flex-wrap">
-                        ${data.tags.map(tag => {
-                            const alwaysGlow = tagGlowCategories.includes(tag);
-                            return `<span class="px-2 md:px-3 py-1 ${alwaysGlow ? 'special-glow border' : 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-400'} text-[9px] md:text-[10px] font-bold rounded uppercase">${tag}</span>`;
-                        }).join('')}
-                        <span class="w-1 h-1 rounded-full bg-slate-700 hidden sm:block"></span>
-                        <span class="text-slate-500 font-mono text-xs hidden sm:block">${data.date}</span>
+            const logs = getCurrentLogs();
+            const detailContainer = document.getElementById('detail-content');
+
+            if (countdownTimerId) {
+                clearInterval(countdownTimerId);
+                countdownTimerId = null;
+            }
+
+            // 2027 尚無資料時的倒數待命面板
+            if (logs.length === 0) {
+                document.getElementById('display-title-main').innerText = `${currentYear} 年度檔案庫 · 待命初始化`;
+                detailContainer.innerHTML = `
+                <div class="detail-fade-in glass-panel p-6 sm:p-8 md:p-12 rounded-[2rem] relative shadow-2xl overflow-hidden border-cyan-500/20">
+                    <div class="absolute -bottom-12 -right-12 opacity-[0.04] pointer-events-none">
+                        <i data-lucide="calendar-clock" class="w-64 h-64 md:w-80 md:h-80 text-cyan-400"></i>
                     </div>
-                    <h2 class="text-2xl md:text-5xl font-black text-white tracking-tight leading-tight">${data.title}</h2>
+                    <div class="relative z-10 space-y-6">
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <span class="px-3 py-1 special-glow border text-[10px] font-mono font-bold rounded uppercase tracking-wider">STANDBY · ${currentYear}</span>
+                            <span class="px-3 py-1 polish-glow border text-[10px] font-mono font-bold rounded uppercase tracking-wider">結構化引擎就緒</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                            ${currentYear} 年度更新檔案庫<br><span class="text-cyan-400">即將啟用</span>
+                        </h2>
+                        <div class="h-px w-20 bg-cyan-500/50"></div>
+                        <p class="text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl">
+                            ${currentYear} 年度日誌模組已配置完成，預計於 <span class="text-cyan-400 font-bold">15 天後</span> 正式投入使用。管理員只需在 <code class="px-2 py-0.5 bg-white/5 border border-white/10 rounded text-cyan-300 font-mono text-xs">archiveDatabase['${currentYear}']</code> 中填入結構化條目，此頁面將自動切換為完整檔案檢視模式。
+                        </p>
+
+                        <!-- 倒數計時器 -->
+                        <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md pt-2">
+                            <div class="p-3 sm:p-4 rounded-2xl bg-black/40 border border-cyan-500/20 text-center">
+                                <div id="cd-days" class="text-xl sm:text-3xl font-mono font-black text-cyan-400">15</div>
+                                <div class="text-[10px] font-mono text-slate-500 mt-1">DAYS</div>
+                            </div>
+                            <div class="p-3 sm:p-4 rounded-2xl bg-black/40 border border-cyan-500/20 text-center">
+                                <div id="cd-hours" class="text-xl sm:text-3xl font-mono font-black text-white">00</div>
+                                <div class="text-[10px] font-mono text-slate-500 mt-1">HOURS</div>
+                            </div>
+                            <div class="p-3 sm:p-4 rounded-2xl bg-black/40 border border-cyan-500/20 text-center">
+                                <div id="cd-mins" class="text-xl sm:text-3xl font-mono font-black text-white">00</div>
+                                <div class="text-[10px] font-mono text-slate-500 mt-1">MINS</div>
+                            </div>
+                            <div class="p-3 sm:p-4 rounded-2xl bg-black/40 border border-cyan-500/20 text-center">
+                                <div id="cd-secs" class="text-xl sm:text-3xl font-mono font-black text-cyan-300">00</div>
+                                <div class="text-[10px] font-mono text-slate-500 mt-1">SECS</div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex flex-wrap gap-3">
+                            <button onclick="switchYear('2026')" class="flex items-center gap-2 px-5 py-2.5 bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 rounded-xl hover:bg-cyan-500/25 transition-all text-sm font-bold">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> 返回檢視 2026 完整紀錄
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+                lucide.createIcons({ root: detailContainer });
+                startStandbyCountdown();
+                return;
+            }
+
+            const currentIndex = logs.findIndex(l => l.id === activeId);
+            const data = currentIndex >= 0 ? logs[currentIndex] : logs[0];
+            if (!data) return;
+            activeId = data.id;
+
+            const newerLog = currentIndex > 0 ? logs[currentIndex - 1] : null;
+            const olderLog = currentIndex < logs.length - 1 ? logs[currentIndex + 1] : null;
+
+            document.getElementById('display-title-main').innerText = formatTitlePlain(data.title);
+            detailContainer.innerHTML = `
+            <div class="detail-fade-in glass-panel p-5 sm:p-7 md:p-10 rounded-[1.75rem] md:rounded-[2.25rem] relative shadow-2xl overflow-hidden border-cyan-500/15">
+                <div class="absolute -bottom-10 -right-10 opacity-[0.03] pointer-events-none">
+                    <i data-lucide="file-text" class="w-56 h-56 md:w-80 md:h-80"></i>
+                </div>
+                <div class="relative z-10 space-y-4 md:space-y-5">
+                    <div class="flex items-center gap-2 md:gap-3 flex-wrap">
+                        ${(data.tags || []).map(tag => {
+                            const alwaysGlow = tagGlowCategories.includes(tag);
+                            const isPolish = tag === '潤色';
+                            const badgeStyle = alwaysGlow
+                                ? 'special-glow border'
+                                : isPolish
+                                    ? 'polish-glow border'
+                                    : 'bg-cyan-500/10 border border-cyan-500/30 text-cyan-400';
+                            return `<span class="px-2.5 py-1 ${badgeStyle} text-[10px] font-bold rounded-md uppercase tracking-wider">${escapeHtml(tag)}</span>`;
+                        }).join('')}
+                        <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                        <span class="text-slate-400 font-mono text-xs">${escapeHtml(data.date)}</span>
+                        <span class="text-slate-600 font-mono text-xs">LOG #${escapeHtml(data.id)}</span>
+                    </div>
+
+                    <h2 class="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">${formatTitleHtml(data.title)}</h2>
                     <div class="h-px w-16 md:w-24 bg-cyan-500/50"></div>
-                    <div class="content-scroll"><div class="text-slate-400 leading-relaxed font-light text-base md:text-xl">${data.content}</div></div>
-                    <div class="pt-4 flex justify-end">
-                        <button onclick="scrollToTimelineItem('${data.id}')" class="flex items-center gap-2 px-4 py-2 bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 rounded-xl hover:bg-cyan-500/20 transition-all text-sm font-bold">
-                            <i data-lucide="clock" class="w-4 h-4"></i> 在時間軸中定位
-                        </button>
+
+                    <div class="content-scroll">
+                        <div class="text-slate-300 leading-relaxed font-normal text-sm sm:text-base md:text-lg">
+                            ${renderStructuredBody(data)}
+                        </div>
+                    </div>
+
+                    <!-- 底部操作列：上下篇導航 + 複製連結 + 時間軸定位 -->
+                    <div class="pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <button onclick="${newerLog ? `setActive('${escapeHtml(newerLog.id)}')` : ''}" ${!newerLog ? 'disabled' : ''}
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-mono font-bold transition-all ${newerLog ? 'bg-white/[0.03] border-white/10 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300 cursor-pointer' : 'bg-white/[0.01] border-white/5 text-slate-700 cursor-not-allowed'}">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                <span>較新</span>
+                            </button>
+                            <button onclick="${olderLog ? `setActive('${escapeHtml(olderLog.id)}')` : ''}" ${!olderLog ? 'disabled' : ''}
+                                class="flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-mono font-bold transition-all ${olderLog ? 'bg-white/[0.03] border-white/10 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300 cursor-pointer' : 'bg-white/[0.01] border-white/5 text-slate-700 cursor-not-allowed'}">
+                                <span>較舊</span>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="copyLogLink('${escapeHtml(data.id)}')" class="flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.04] border border-white/10 text-slate-300 rounded-xl hover:border-cyan-500/40 hover:text-cyan-300 transition-all text-xs font-bold cursor-pointer">
+                                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                                <span>複製連結</span>
+                            </button>
+                            <button onclick="scrollToTimelineItem('${escapeHtml(data.id)}')" class="flex items-center gap-1.5 px-3.5 py-2 bg-cyan-500/12 border border-cyan-500/35 text-cyan-400 rounded-xl hover:bg-cyan-500/20 transition-all text-xs font-bold cursor-pointer">
+                                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                <span>在時間軸中定位</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>`;
-            lucide.createIcons();
-            updateTimelineHighlight();
+
+            lucide.createIcons({ root: detailContainer });
+            syncActiveStyles();
+        }
+
+        function startStandbyCountdown() {
+            const targetTime = new Date(UPCOMING_2027_TARGET).getTime();
+            const update = () => {
+                const daysEl = document.getElementById('cd-days');
+                if (!daysEl) return;
+                const diff = Math.max(0, targetTime - Date.now());
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const mins = Math.floor((diff / (1000 * 60)) % 60);
+                const secs = Math.floor((diff / 1000) % 60);
+
+                daysEl.innerText = String(days).padStart(2, '0');
+                document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+                document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
+                document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
+            };
+            update();
+            countdownTimerId = setInterval(update, 1000);
         }
 
         function renderTimeTree() {
-            const sortedData = [...changelogData].reverse();
-            document.getElementById('time-tree-container').innerHTML = sortedData.map((log, index) => {
+            const logs = getCurrentLogs();
+            const container = document.getElementById('time-tree-container');
+            document.getElementById('timeline-subtitle').innerText = `SERVER_TIMELINE · ${currentYear}`;
+
+            if (logs.length === 0) {
+                container.innerHTML = `
+                    <div class="relative z-10 max-w-md mx-auto p-6 rounded-2xl glass-panel text-center border-cyan-500/20">
+                        <div class="text-cyan-400 font-mono text-xs font-bold tracking-widest mb-1">TIMELINE_STANDBY</div>
+                        <p class="text-slate-400 text-xs">${currentYear} 時間軸節點將於首批更新發布後自動生成。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const sortedData = [...logs].reverse();
+            container.innerHTML = sortedData.map((log, index) => {
                 const isEven = index % 2 === 0;
                 const isActive = activeId === log.id;
+                const snippet = getSnippetText(log);
+
                 return `
-                <div data-id="${log.id}" id="timeline-item-${log.id}" class="time-tree-item reveal ${isEven ? 'reveal-left' : 'reveal-right'} ${isActive ? 'timeline-item-active' : ''} flex items-center w-full relative" style="transition-delay: ${index * 0.04}s">
-                    <div class="absolute left-[2px] md:left-1/2 md:-translate-x-1/2 flex items-center justify-center z-20">
-                        <div id="dot-${log.id}" class="timeline-dot w-2.5 h-2.5 md:w-2 md:h-2 bg-slate-800 border-2 border-slate-700 rounded-full" onclick="event.stopPropagation(); setActive('${log.id}', { forceScroll: true })"></div>
+                <div data-id="${escapeHtml(log.id)}" id="timeline-item-${escapeHtml(log.id)}" class="time-tree-item reveal ${isEven ? 'reveal-left' : 'reveal-right'} ${isActive ? 'timeline-item-active' : ''} flex items-center w-full relative" style="transition-delay: ${Math.min(index * 0.03, 0.35)}s">
+                    <div class="absolute left-[20px] md:left-1/2 -translate-x-1/2 flex items-center justify-center z-20">
+                        <div id="dot-${escapeHtml(log.id)}" class="timeline-dot w-3 h-3 md:w-2.5 md:h-2.5 bg-slate-800 border-2 border-slate-600 rounded-full" onclick="event.stopPropagation(); setActive('${escapeHtml(log.id)}', { forceScroll: true })"></div>
                     </div>
-                    <div class="w-full md:w-[45%] pl-8 md:pl-0 md:${isEven ? 'mr-auto md:pr-10' : 'ml-auto md:pl-10'}">
-                        <div onclick="setActive('${log.id}', { skipDetail: true, skipScroll: true, skipTimelineRender: true })" 
-                             onmouseenter="highlightDot('${log.id}')" 
-                             onmouseleave="unhighlightDot('${log.id}')" 
-                             class="timeline-card glass-panel p-4 md:p-6 rounded-2xl md:rounded-3xl border-white/5 relative group transition-all">
-                            <div class="flex justify-between items-stretch gap-3 md:gap-4">
+                    <div class="w-full md:w-[45%] pl-11 md:pl-0 ${isEven ? 'md:mr-auto md:pr-10' : 'md:ml-auto md:pl-10'}">
+                        <div onclick="setActive('${escapeHtml(log.id)}', { forceScroll: true })"
+                             onmouseenter="highlightDot('${escapeHtml(log.id)}')"
+                             onmouseleave="unhighlightDot('${escapeHtml(log.id)}')"
+                             class="timeline-card glass-panel p-4 md:p-5 rounded-2xl md:rounded-3xl border-white/5 relative group">
+                            <div class="flex justify-between items-stretch gap-3">
                                 <div class="flex-grow min-w-0">
-                                    <span class="text-cyan-500 font-mono text-[9px] md:text-[10px] font-bold block opacity-60 tracking-widest uppercase mb-1">${log.date}</span>
-                                    <h3 class="text-base md:text-xl font-black text-white mb-1 md:mb-2 group-hover:text-cyan-400 transition-colors tracking-tight line-clamp-2">${log.title}</h3>
-                                    <div class="text-slate-500 leading-relaxed text-[11px] md:text-xs max-w-[95%] font-light line-clamp-2">${log.content.replace(/<[^>]*>/g, ' ').substring(0, 100)}...</div>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <span class="text-cyan-400 font-mono text-[10px] font-bold opacity-80 tracking-widest uppercase">${escapeHtml(log.date)}</span>
+                                        <span class="text-slate-600 font-mono text-[9px]">#${escapeHtml(log.id)}</span>
+                                    </div>
+                                    <h3 class="text-base md:text-lg font-black text-white mb-1.5 group-hover:text-cyan-300 transition-colors tracking-tight line-clamp-2">${formatTitlePlain(log.title)}</h3>
+                                    <div class="text-slate-400 leading-relaxed text-xs font-light line-clamp-2">${escapeHtml(snippet)}</div>
                                 </div>
-                                <div class="flex flex-col gap-1.5 md:gap-2 shrink-0">
-                                    ${log.tags.slice(0,3).map(tag => renderTagIcon(tag, isActive)).join('')}
+                                <div class="flex flex-col gap-1.5 shrink-0 justify-center">
+                                    ${(log.tags || []).slice(0, 3).map(tag => renderTagIcon(tag, isActive)).join('')}
                                 </div>
                             </div>
                         </div>
@@ -716,8 +1712,160 @@
                 </div>
                 `;
             }).join('');
-            lucide.createIcons();
+
+            lucide.createIcons({ root: container });
             initObserver();
+        }
+
+        /* ============================================================================
+         * 5. 互動控制、年份切換、網址 Hash 分享與捲動監聽
+         * ============================================================================ */
+        function switchYear(year) {
+            if (!archiveDatabase[year]) return;
+            currentYear = year;
+
+            document.querySelectorAll('.year-pill').forEach(btn => btn.classList.remove('active'));
+            const activeYearBtn = document.getElementById(`year-btn-${year}`);
+            if (activeYearBtn) activeYearBtn.classList.add('active');
+
+            const logs = getCurrentLogs();
+            activeId = logs.length > 0 ? logs[0].id : '';
+            filterType = '全部';
+            searchQuery = '';
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) searchInput.value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+
+            updateUrlHash();
+            renderFilters();
+            renderCardList();
+            renderDetail();
+            renderTimeTree();
+        }
+
+        function setActive(id, options = {}) {
+            const logs = getCurrentLogs();
+            if (!logs.some(l => l.id === id)) return;
+            activeId = id;
+            updateUrlHash();
+
+            renderDetail();
+
+            // 確保左側列表中的選中卡片可見
+            const activeCard = document.querySelector(`.list-card[data-card-id="${CSS.escape(id)}"]`);
+            if (activeCard) {
+                activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            if (options.forceScroll || window.innerWidth < 768) {
+                scrollToDetailTop();
+            }
+        }
+
+        function scrollToDetailTop() {
+            const detailEl = document.getElementById('detail-scroll');
+            if (detailEl) {
+                detailEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function scrollToTimelineItem(id) {
+            const target = document.getElementById(`timeline-item-${id}`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function highlightDot(id) {
+            const dot = document.getElementById(`dot-${id}`);
+            if (dot) dot.classList.add('dot-hover-glow');
+        }
+
+        function unhighlightDot(id) {
+            const dot = document.getElementById(`dot-${id}`);
+            if (dot) dot.classList.remove('dot-hover-glow');
+        }
+
+        function toggleFilterDrawer() {
+            filterExpanded = !filterExpanded;
+            renderFilters();
+        }
+
+        function setFilter(type) {
+            filterType = type;
+            if (window.innerWidth <= 1024) {
+                filterExpanded = false;
+            }
+            renderFilters();
+            renderCardList();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            searchQuery = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderCardList();
+        }
+
+        function resetFilters() {
+            filterType = '全部';
+            clearSearch();
+            renderFilters();
+        }
+
+        function updateUrlHash() {
+            const hash = activeId ? `#${currentYear}-${activeId}` : `#${currentYear}`;
+            if (window.location.hash !== hash) {
+                history.replaceState(null, '', hash);
+            }
+        }
+
+        function applyHashFromUrl() {
+            const raw = window.location.hash.replace(/^#/, '').trim();
+            if (!raw) return;
+
+            // 支援 #2026-29 或 #log-29 或 #29
+            const yearMatch = raw.match(/^(2026|2027)(?:-(.+))?$/);
+            if (yearMatch) {
+                const yr = yearMatch[1];
+                const id = yearMatch[2];
+                currentYear = yr;
+                const logs = getCurrentLogs();
+                if (id && logs.some(l => l.id === id)) {
+                    activeId = id;
+                } else {
+                    activeId = logs.length > 0 ? logs[0].id : '';
+                }
+                return;
+            }
+
+            const legacyId = raw.replace(/^log-/, '');
+            for (const yr of Object.keys(archiveDatabase)) {
+                if (archiveDatabase[yr].some(l => l.id === legacyId)) {
+                    currentYear = yr;
+                    activeId = legacyId;
+                    break;
+                }
+            }
+        }
+
+        function copyLogLink(id) {
+            const url = `${window.location.origin}${window.location.pathname}#${currentYear}-${id}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => showToast(`已複製 #${id} 日誌連結！`));
+            } else {
+                showToast(`連結代碼：#${currentYear}-${id}`);
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('cyber-toast');
+            document.getElementById('cyber-toast-msg').innerText = msg;
+            toast.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
         }
 
         function initObserver() {
@@ -725,71 +1873,66 @@
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('active');
-                    } else {
-                        entry.target.classList.remove('active');
                     }
                 });
-            }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+            }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' });
             document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         }
 
-        function setFilter(type) { 
-            filterType = type; 
-            renderFilters(); 
-            renderCardList();
-            // 手機版點擊過濾器按鈕後自動收起靈動島
-            if (window.innerWidth <= 768) {
-                const filterContainer = document.getElementById('filter-container');
-                if (filterContainer) filterContainer.classList.remove('expanded');
+        // 頂部導覽列自動隱藏 & 回到檢視器浮動按鈕
+        let lastScrollTop = 0;
+        const navbar = document.getElementById('navbar');
+        const backToTopBtn = document.getElementById('back-to-top-btn');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > lastScrollTop && scrollTop > 70) {
+                navbar.classList.add('nav-hidden');
+            } else {
+                navbar.classList.remove('nav-hidden');
             }
-        }
+            lastScrollTop = Math.max(0, scrollTop);
 
-        function setActive(id, options = {}) {
-            if (activeId === id && !options.forceScroll) return;
-            activeId = id;
-            
-            if (!options.skipDetail) {
-                renderDetail();
+            if (scrollTop > 520) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
             }
-            if (!options.skipTimelineRender) {
-                updateTimelineHighlight();
-            }
-            renderCardList();
-            
-            if (options.forceScroll) {
-                document.getElementById('detail-scroll')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            } else if (!options.skipScroll && window.innerWidth < 768) {
-                document.getElementById('detail-scroll')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        }
+        }, { passive: true });
 
-        document.getElementById('search-input').addEventListener('input', (e) => { searchQuery = e.target.value; renderCardList(); });
+        document.getElementById('search-input').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.trim()) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderCardList();
+        });
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                document.getElementById('search-input').value = '';
-                searchQuery = '';
-                renderCardList();
+                clearSearch();
                 document.getElementById('search-input').blur();
             }
         });
 
-        window.onload = () => { 
-            renderFilters(); 
-            renderCardList(); 
-            renderDetail(); 
+        window.addEventListener('hashchange', () => {
+            applyHashFromUrl();
+            document.querySelectorAll('.year-pill').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`year-btn-${currentYear}`)?.classList.add('active');
+            renderCardList();
+            renderDetail();
             renderTimeTree();
-            
-            // 手機版過濾器點擊展開/收起
-            const filterContainer = document.getElementById('filter-container');
-            if (filterContainer) {
-                filterContainer.addEventListener('click', function(e) {
-                    if (window.innerWidth <= 768) {
-                        if (!e.target.closest('.filter-btn')) {
-                            this.classList.toggle('expanded');
-                        }
-                    }
-                });
-            }
+        });
+
+        window.onload = () => {
+            applyHashFromUrl();
+            document.querySelectorAll('.year-pill').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`year-btn-${currentYear}`)?.classList.add('active');
+
+            renderFilters();
+            renderCardList();
+            renderDetail();
+            renderTimeTree();
+            lucide.createIcons();
         };
     </script>
 </body>
