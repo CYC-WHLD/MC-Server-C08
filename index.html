@@ -2,160 +2,214 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>山岳礦工藝</title>
-    <link rel="icon" type="image/png" href="https://github.io/CYC-WHLD/MC-Server-C08/8r.png">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>山岳礦工藝 | C08 Minecraft Server</title>
+    <link rel="icon" type="image/png" href="https://cyc-whld.github.io/MC-Server-C08/8r.png">
+
+    <!-- Tailwind CSS V4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- 字體系統：整合主頁與檔案庫（馬善政書法體 + Inter 無襯線 + JetBrains Mono 等寬體） -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+
+    <!-- Icons & Three.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+
     <style>
+        /* ============================================================================
+         * 1. 核心視覺變數系統（與《伺服器檔案庫》賽博終端機風格同調，並支援雙色主題切換）
+         * ============================================================================ */
         :root {
-            --cyber-blue: #00d2ff;
-            --cyber-dark: #05050a;
-            --cyber-gray: rgba(15, 15, 30, 0.6);
-            --text-dark: #0a0a1a;
-            --text-light: #e0e0f0;
+            --bg-dark: #050507;
+            --bg-panel: #07070a;
+            --cyber-primary: #06b6d4;
+            --cyber-bright: #22d3ee;
+            --cyber-glow: rgba(6, 182, 212, 0.4);
+            --cyber-active: rgba(6, 182, 212, 0.12);
+            --smooth-curve: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+            --text-main: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #64748b;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-highlight: rgba(255, 255, 255, 0.12);
+
+            --nav-bg: rgba(5, 5, 7, 0.78);
+            --nav-border: rgba(255, 255, 255, 0.1);
+            --social-bg: rgba(255, 255, 255, 0.035);
+            --social-border: rgba(255, 255, 255, 0.09);
+
+            --card-solid-bg: #07070a;
+            --lg-bg-color: rgba(255, 255, 255, 0.035);
+            --lg-highlight: rgba(255, 255, 255, 0.14);
+
+            --dash-bg: rgba(7, 7, 10, 0.78);
+            --dash-panel-bg: rgba(255, 255, 255, 0.025);
+            --software-bg: rgba(255, 255, 255, 0.025);
+            --modal-bg: rgba(7, 7, 11, 0.94);
+
             --brand-discord: #5865F2;
             --brand-github: #ffffff;
             --brand-ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-            --lg-bg-color: rgba(255, 255, 255, 0.12);
-            --lg-highlight: rgba(255, 255, 255, 0.4);
-            --lg-text: #ffffff;
-            --lg-red: #fb4268;
-            --lg-grey: #e0e0f0;
-            --card-solid-bg: #070712;
-            --body-bg: radial-gradient(circle at 50% 50%, #0c0c1e 0%, #030307 100%);
-            --nav-bg: rgba(5, 5, 10, 0.85);
-            --nav-border: rgba(255, 255, 255, 0.18);
-            --social-bg: rgba(255, 255, 255, 0.05);
-            --social-border: rgba(255, 255, 255, 0.12);
-            --status-bg: rgba(255, 255, 255, 0.05);
-            --status-border: rgba(255, 255, 255, 0.1);
-            --footer-bg: #030307;
-            --footer-text: #374151;
-            --text-gray-custom: #9ca3af;
-            --mountain-color: #ffffff;
         }
 
         body.light-theme {
-            --cyber-blue: #0088b0;
-            --cyber-dark: #f5f5f0;
-            --cyber-gray: rgba(200, 200, 210, 0.6);
-            --text-dark: #1a1a2e;
-            --text-light: #2d2d3f;
-            --brand-github: #111111;
-            --lg-bg-color: rgba(0, 0, 0, 0.05);
-            --lg-highlight: rgba(0, 0, 0, 0.1);
-            --lg-text: #1a1a2e;
-            --lg-grey: #3a3a4a;
+            --bg-dark: #f4f6f9;
+            --bg-panel: #ffffff;
+            --cyber-primary: #0284c7;
+            --cyber-bright: #0369a1;
+            --cyber-glow: rgba(2, 132, 199, 0.25);
+            --cyber-active: rgba(2, 132, 199, 0.1);
+
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --border-highlight: rgba(15, 23, 42, 0.14);
+
+            --nav-bg: rgba(255, 255, 255, 0.85);
+            --nav-border: rgba(15, 23, 42, 0.1);
+            --social-bg: rgba(15, 23, 42, 0.04);
+            --social-border: rgba(15, 23, 42, 0.1);
+
             --card-solid-bg: #ffffff;
-            --body-bg: #f9f9f5;
-            --nav-bg: rgba(250, 250, 245, 0.9);
-            --nav-border: rgba(0, 0, 0, 0.12);
-            --social-bg: rgba(0, 0, 0, 0.03);
-            --social-border: rgba(0, 0, 0, 0.1);
-            --status-bg: rgba(0, 0, 0, 0.04);
-            --status-border: rgba(0, 0, 0, 0.1);
-            --footer-bg: #eaeaea;
-            --footer-text: #1f2937;
-            --text-gray-custom: #4b5563;
-            --mountain-color: #1a1a2e;
+            --lg-bg-color: rgba(255, 255, 255, 0.75);
+            --lg-highlight: rgba(255, 255, 255, 0.9);
+
+            --dash-bg: rgba(255, 255, 255, 0.88);
+            --dash-panel-bg: rgba(241, 245, 249, 0.75);
+            --software-bg: rgba(255, 255, 255, 0.85);
+            --modal-bg: rgba(255, 255, 255, 0.96);
+
+            --brand-github: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: "Microsoft JhengHei", "微軟正黑體", sans-serif;
-            background-color: var(--cyber-dark);
-            color: var(--text-light);
+            background-color: var(--bg-dark);
+            color: var(--text-body);
+            font-family: 'Inter', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
             overflow-x: hidden;
-            background: var(--body-bg);
-            transition: background 0.4s ease, color 0.4s ease;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            background-image:
+                radial-gradient(circle at 18% 10%, rgba(6, 182, 212, 0.065) 0%, transparent 42%),
+                radial-gradient(circle at 84% 58%, rgba(6, 182, 212, 0.045) 0%, transparent 46%),
+                radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.03) 0%, transparent 50%);
         }
 
-        h1, h2, h3, .font-mono {
-            font-family: "Share Tech Mono", "Microsoft JhengHei", sans-serif;
+        body.light-theme {
+            background-image:
+                radial-gradient(circle at 18% 10%, rgba(2, 132, 199, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 84% 58%, rgba(2, 132, 199, 0.05) 0%, transparent 48%);
         }
 
-        .font-calligraphy {
-            font-family: 'Ma Shan Zheng', cursive;
-            letter-spacing: 2px;
-        }
+        .font-shan, .font-calligraphy { font-family: 'Ma Shan Zheng', cursive; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
 
+        /* 精緻賽博捲軸（同檔案庫） */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
+        ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.28); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.55); }
+
+        /* ============================================================================
+         * 2. 頂部膠囊導覽列（兼顧手機 / 平板 / 電腦空間配置）
+         * ============================================================================ */
         .nav-container {
             background: var(--nav-bg);
             backdrop-filter: blur(20px);
-            border: 1.5px solid var(--nav-border);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 210, 255, 0.1);
-            transition: all 0.3s ease, background 0.4s ease, border-color 0.4s ease;
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--nav-border);
+            border-top-color: var(--border-highlight);
+            box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.55), 0 0 20px rgba(6, 182, 212, 0.06);
+            transition: all 0.35s var(--ease-out-expo);
         }
-
+        body.light-theme .nav-container {
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+        }
         .nav-container:hover {
-            border-color: rgba(0, 210, 255, 0.4);
-            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.9), 0 0 20px rgba(0, 210, 255, 0.15);
-        }
-
-        .social-icon {
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: var(--social-bg);
-            border: 1px solid var(--social-border);
-            font-size: 1rem;
-            text-decoration: none;
-            overflow: hidden;
-            color: inherit;
-        }
-
-        @media (min-width: 768px) {
-            .social-icon {
-                width: 44px;
-                height: 44px;
-                font-size: 1.2rem;
-            }
+            border-color: rgba(6, 182, 212, 0.38);
+            box-shadow: 0 14px 42px -10px rgba(0, 0, 0, 0.65), 0 0 24px rgba(6, 182, 212, 0.14);
         }
 
         .brand-logo-frame {
             border-radius: 50%;
-            border: 1.5px solid rgba(0, 210, 255, 0.3);
-            background: rgba(0, 210, 255, 0.1);
-            width: 38px;
-            height: 38px;
+            border: 1.5px solid rgba(6, 182, 212, 0.35);
+            background: rgba(6, 182, 212, 0.1);
+            width: 36px;
+            height: 36px;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            transition: all 0.4s ease;
+            transition: all 0.35s var(--smooth-curve);
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        @media (min-width: 768px) {
+            .brand-logo-frame { width: 42px; height: 42px; }
+        }
+        .brand-logo-frame:hover {
+            transform: scale(1.08) rotate(-4deg);
+            border-color: var(--cyber-bright);
+            box-shadow: 0 0 16px var(--cyber-glow);
+        }
+        .brand-logo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        .nav-pill-link {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 9999px;
+            transition: all 0.25s var(--smooth-curve);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-pill-link:hover {
+            color: var(--cyber-bright);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .social-icon {
+            transition: all 0.3s var(--smooth-curve);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--social-bg);
+            border: 1px solid var(--social-border);
+            font-size: 0.95rem;
+            text-decoration: none;
+            color: var(--text-body);
             flex-shrink: 0;
         }
-
         @media (min-width: 768px) {
-            .brand-logo-frame {
-                width: 44px;
-                height: 44px;
-            }
+            .social-icon { width: 40px; height: 40px; font-size: 1.05rem; }
         }
-
-        .brand-logo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+        .social-icon:active { transform: scale(0.92); }
 
         .icon-discord { color: var(--brand-discord); }
-        .icon-discord:hover { background: var(--brand-discord); color: white; border-color: transparent; transform: scale(1.1); }
-
+        .icon-discord:hover { background: var(--brand-discord); color: #fff; border-color: transparent; transform: scale(1.1); }
         .icon-github { color: var(--brand-github); }
-        .icon-github:hover { background: var(--brand-github); color: black; border-color: transparent; transform: scale(1.1); }
-
-        body.light-theme .icon-github { color: #111; }
-        body.light-theme .icon-github:hover { background: #111; color: white; }
-
+        .icon-github:hover { background: var(--brand-github); color: #050507; border-color: transparent; transform: scale(1.1); }
+        body.light-theme .icon-github:hover { color: #fff; }
         .icon-ig {
             background: var(--brand-ig-gradient);
             -webkit-background-clip: text;
@@ -164,126 +218,198 @@
         }
         .icon-ig:hover {
             background: var(--brand-ig-gradient);
-            -webkit-text-fill-color: white;
+            -webkit-text-fill-color: #fff;
             border-color: transparent;
             transform: scale(1.1);
         }
-
         .theme-toggle {
             cursor: pointer;
-            background: var(--social-bg);
-            border: 1px solid var(--social-border);
-            color: var(--text-light);
+            color: var(--text-main);
+        }
+        .theme-toggle:hover {
+            border-color: var(--cyber-primary);
+            color: var(--cyber-bright);
+            transform: scale(1.08);
         }
 
+        /* ============================================================================
+         * 3. 通用玻璃擬態面板（同《伺服器檔案庫》頂部微光邊緣潤色）
+         * ============================================================================ */
+        .cyber-glass-panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.032) 0%, rgba(255, 255, 255, 0.014) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+        }
+        body.light-theme .cyber-glass-panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 252, 0.85) 100%);
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+        }
+
+        /* ============================================================================
+         * 4. Hero 主視覺區塊
+         * ============================================================================ */
         .hero-section {
-            min-height: 85vh;
+            min-height: 82vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 120px 20px 40px;
-            background: linear-gradient(rgba(5, 5, 10, 0.5), rgba(5, 5, 10, 0.9));
+            padding: 112px 16px 36px;
+            position: relative;
         }
-
-        body.light-theme .hero-section {
-            background: linear-gradient(rgba(245, 245, 240, 0.7), rgba(245, 245, 240, 0.95));
+        @media (min-width: 768px) {
+            .hero-section { padding: 132px 24px 48px; min-height: 84vh; }
         }
 
         .cyber-title {
-            font-size: clamp(2.2rem, 8vw, 5rem);
+            font-size: clamp(2.15rem, 7.5vw, 4.75rem);
             font-weight: 900;
-            color: white;
-            letter-spacing: -1px;
-            margin-bottom: 1.5rem;
-            text-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+            color: var(--text-main);
+            letter-spacing: -0.03em;
+            line-height: 1.08;
+            margin-bottom: 1.25rem;
+            text-shadow: 0 0 36px rgba(6, 182, 212, 0.18);
         }
-
         body.light-theme .cyber-title {
-            color: #1a1a2e;
-            text-shadow: 0 0 20px rgba(0, 136, 176, 0.15);
+            text-shadow: none;
         }
 
-        .cyber-button {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--cyber-blue);
-            padding: 12px 30px;
-            border-radius: 50px;
-            font-weight: bold;
-            font-size: 0.85rem;
-            transition: 0.3s;
-            backdrop-filter: blur(10px);
+        .cyber-btn-primary {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(6, 182, 212, 0.08));
+            border: 1px solid rgba(6, 182, 212, 0.5);
+            color: var(--cyber-bright);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            transition: all 0.3s var(--smooth-curve);
+            backdrop-filter: blur(12px);
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 8px;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.12);
         }
-
-        body.light-theme .cyber-button {
-            background: rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(0, 0, 0, 0.12);
-            color: #0088b0;
-        }
-
-        .cyber-button:hover {
-            background: var(--cyber-blue);
-            color: black;
-            box-shadow: 0 0 20px var(--cyber-blue);
+        .cyber-btn-primary:hover {
+            background: var(--cyber-primary);
+            color: #050507;
+            box-shadow: 0 0 28px var(--cyber-glow);
             transform: translateY(-2px);
         }
+        body.light-theme .cyber-btn-primary:hover { color: #ffffff; }
+        .cyber-btn-primary:active { transform: scale(0.97); }
 
-        .status-container {
-            display: flex;
+        .cyber-btn-secondary {
+            background: var(--social-bg);
+            border: 1px solid var(--border-highlight);
+            color: var(--text-main);
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s var(--smooth-curve);
+            backdrop-filter: blur(12px);
+            cursor: pointer;
+            display: inline-flex;
             align-items: center;
-            padding: 12px 30px;
-            background: var(--status-bg);
-            border: 1px solid var(--status-border);
-            border-radius: 50px;
             justify-content: center;
+            gap: 8px;
+        }
+        .cyber-btn-secondary:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+            background: rgba(6, 182, 212, 0.08);
+            color: var(--cyber-bright);
+            transform: translateY(-2px);
+        }
+        .cyber-btn-secondary:active { transform: scale(0.97); }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 9px 18px;
+            background: var(--dash-panel-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            border-radius: 14px;
             gap: 10px;
-            color: var(--text-light);
+            color: var(--text-body);
+            backdrop-filter: blur(12px);
         }
 
-        .resource-section {
-            padding-top: 5rem;
-            padding-bottom: 2rem;
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 12px #10b981;
+            animation: dotPulse 2.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+        .status-dot.lan-mode {
+            background: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.22), 0 0 12px #06b6d4;
+        }
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.7; }
         }
 
+        /* ============================================================================
+         * 5. 資源控制中心卡片（Liquid Glass + 左側賽博發光指示條 + iOS Safari 相容）
+         * ============================================================================ */
         .glass-container {
             position: relative;
             display: flex;
             flex-direction: column;
-            border-radius: 2rem;
+            border-radius: 1.5rem;
             overflow: hidden;
-            color: var(--lg-text);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: var(--text-main);
+            transition: transform 0.35s var(--smooth-curve), border-color 0.3s ease, box-shadow 0.35s ease;
             cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            user-select: none;
         }
-
-        body.light-theme .glass-container {
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-        }
-
         .card-solid-base {
             position: absolute;
             inset: 0;
             background-color: var(--card-solid-bg);
             z-index: 0;
         }
-
-        .glass-container:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 210, 255, 0.2);
-            border-color: rgba(0, 210, 255, 0.4);
+        .glass-container::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 22%;
+            height: 56%;
+            width: 3px;
+            background: var(--cyber-primary);
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 14px var(--cyber-primary);
+            transform: scaleY(0);
+            opacity: 0;
+            transition: transform 0.3s var(--smooth-curve), opacity 0.25s ease;
+            z-index: 5;
         }
-
+        .glass-container:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 0 22px rgba(6, 182, 212, 0.16);
+            border-color: rgba(6, 182, 212, 0.45);
+        }
         body.light-theme .glass-container:hover {
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 0 0 15px rgba(0, 136, 176, 0.3);
-            border-color: rgba(0, 136, 176, 0.5);
+            box-shadow: 0 16px 32px -12px rgba(2, 132, 199, 0.18);
+        }
+        .glass-container:hover::before {
+            transform: scaleY(1);
+            opacity: 1;
+        }
+        .glass-container:active {
+            transform: scale(0.98);
+            transition: transform 0.1s ease;
         }
 
         .glass-filter, .glass-overlay, .glass-specular {
@@ -291,322 +417,351 @@
             inset: 0;
             border-radius: inherit;
         }
-
         .glass-filter {
             z-index: 1;
-            backdrop-filter: blur(8px);
-            filter: url(#lensFilter) saturate(120%) brightness(1.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            filter: url(#lensFilter) saturate(115%) brightness(1.08);
         }
-
+        /* iOS Safari SVG feColorMatrix + backdrop-filter 相容降級，避免卡片變黑或掉幀 */
+        @supports (-webkit-touch-callout: none) {
+            .glass-filter {
+                filter: none !important;
+            }
+        }
         body.light-theme .glass-filter {
-            filter: url(#lensFilter) saturate(100%) brightness(1.05);
+            filter: none;
         }
-
-        .glass-overlay { z-index: 2; background: var(--lg-bg-color); }
-        .glass-specular { z-index: 3; box-shadow: inset 1px 1px 0 var(--lg-highlight), inset 0 0 10px var(--lg-highlight); }
-
+        .glass-overlay {
+            z-index: 2;
+            background: var(--lg-bg-color);
+        }
+        .glass-specular {
+            z-index: 3;
+            box-shadow: inset 0 1px 0 var(--lg-highlight);
+        }
         .glass-content {
             position: relative;
             z-index: 4;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 40px 24px;
-            gap: 1rem;
+            padding: 32px 20px;
+            gap: 0.75rem;
             text-align: center;
-        }
-
-        .glass-item svg {
-            color: var(--lg-grey);
-            width: 42px;
-            height: 42px;
-            filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.25));
-            transition: transform 0.25s ease-out, color 0.3s ease;
-        }
-
-        body.light-theme .glass-item svg {
-            filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.1));
-        }
-
-        .glass-container:hover .glass-item svg {
-            transform: scale(1.1);
-            color: var(--cyber-blue);
-        }
-
-        .slider-section {
-            padding: 0;
-            overflow: hidden;
-            position: relative;
-            background: transparent;
-            touch-action: pan-y;
-            height: 500px;
-            display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-            margin-top: -1rem;
-        }
-
-        #hologram-canvas {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
             height: 100%;
-            z-index: 1;
-            pointer-events: none;
-            opacity: 1;
+            justify-content: center;
+        }
+        .glass-item-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: rgba(6, 182, 212, 0.08);
+            border: 1px solid rgba(6, 182, 212, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyber-bright);
+            transition: all 0.3s var(--smooth-curve);
+        }
+        .glass-container:hover .glass-item-icon {
+            transform: scale(1.1) translateY(-2px);
+            background: rgba(6, 182, 212, 0.16);
+            border-color: rgba(6, 182, 212, 0.5);
+            box-shadow: 0 0 18px rgba(6, 182, 212, 0.25);
         }
 
-        .slider-track {
-            display: flex;
-            animation: scrollIcons 35s linear infinite;
-            padding: 40px 0 50px;
-            gap: 40px;
-            width: max-content;
-            pointer-events: auto;
-            align-items: center;
+        /* ============================================================================
+         * 6. 操作員核心監控台 & Three.js 響應式地球儀
+         * ============================================================================ */
+        .dash-main-container {
+            background: var(--dash-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(6, 182, 212, 0.22);
+            border-top-color: rgba(6, 182, 212, 0.38);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(6, 182, 212, 0.03);
+        }
+        body.light-theme .dash-main-container {
+            box-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.1);
+        }
+        .dash-panel {
+            background: var(--dash-panel-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            transition: all 0.3s var(--ease-out-expo);
+            color: var(--text-main);
             position: relative;
-            z-index: 5;
-            background: linear-gradient(to top, rgba(3, 3, 7, 1) 40%, rgba(3, 3, 7, 0.4) 80%, transparent 100%);
+            z-index: 1;
+        }
+        .dash-panel:hover {
+            border-color: rgba(6, 182, 212, 0.42);
+            box-shadow: 0 10px 28px -10px rgba(6, 182, 212, 0.16);
         }
 
-        body.light-theme .slider-track {
-            background: linear-gradient(to top, rgba(245, 245, 240, 1) 40%, rgba(245, 245, 240, 0.6) 80%, transparent 100%);
-        }
-
-        .icon-box {
-            height: 70px;
-            width: 70px;
-            background: rgba(10, 10, 25, 0.85);
-            border: 1.5px solid rgba(255, 255, 255, 0.15);
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        .dash-cmd-btn {
+            transition: all 0.25s var(--smooth-curve);
             cursor: pointer;
-            backdrop-filter: blur(8px);
-            position: relative; /* 改為相對定位以使用 top 浮動 */
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.025);
+        }
+        body.light-theme .dash-cmd-btn {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        .dash-cmd-btn:hover {
+            background: rgba(6, 182, 212, 0.12);
+            border-color: rgba(6, 182, 212, 0.45);
+            transform: translateX(4px);
+            color: var(--cyber-bright);
+        }
+        .dash-cmd-btn:active {
+            transform: scale(0.98);
         }
 
-        body.light-theme .icon-box {
-            background: rgba(255, 255, 255, 0.9);
-            border: 1.5px solid rgba(0, 0, 0, 0.1);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        }
-
-        /* 使用 top 替代 transform 的 translateY，避免與 hover 的 scale 衝突 */
-        .icon-box:nth-child(odd) { top: -20px; }
-        .icon-box:nth-child(even) { top: 20px; }
-
-        .icon-box:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: var(--cyber-blue);
-            box-shadow: 0 0 30px rgba(0, 210, 255, 0.4);
-            z-index: 50;
-            transform: scale(1.25); /* 只保留放大，不再改變 top */
-        }
-
-        body.light-theme .icon-box:hover {
-            background: rgba(0, 136, 176, 0.15);
-            box-shadow: 0 0 25px rgba(0, 136, 176, 0.3);
-        }
-
-        .icon-box img {
-            width: 35px;
-            height: 35px;
-            object-fit: contain;
-            pointer-events: none;
-        }
-
-        @keyframes scrollIcons {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-        }
-
-        .back-to-top {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 50px;
-            height: 120px;
-            border-radius: 50px;
-            z-index: 1000;
+        /* 響應式 3D 地球容器：徹底解決手機窄螢幕寫死 300px 溢位問題 */
+        .globe-column {
+            position: relative;
+            z-index: 10;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
+            min-height: 230px;
+        }
+        .globe-wrapper {
+            position: relative;
+            width: min(240px, 68vw);
+            height: min(240px, 68vw);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (min-width: 768px) {
+            .globe-wrapper {
+                width: 100%;
+                height: 270px;
+                max-width: 280px;
+            }
+        }
+        @media (min-width: 1024px) {
+            .globe-wrapper {
+                height: 310px;
+                max-width: 320px;
+            }
+        }
+        #dash-globe-canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* ============================================================================
+         * 7. 軟體與技術棧卡片
+         * ============================================================================ */
+        .tech-filter-pill {
+            transition: all 0.25s var(--smooth-curve);
+            cursor: pointer;
+            user-select: none;
+        }
+        .tech-filter-pill.active {
+            background: rgba(6, 182, 212, 0.18);
+            border-color: rgba(6, 182, 212, 0.55);
+            color: var(--cyber-bright);
+            box-shadow: 0 0 14px rgba(6, 182, 212, 0.16);
+        }
+
+        .software-card {
+            background: var(--software-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            transition: all 0.35s var(--smooth-curve);
             cursor: pointer;
             text-decoration: none;
-            color: white;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(30px) scale(0.9);
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            overflow: hidden;
+        }
+        .software-card:hover {
+            border-color: rgba(6, 182, 212, 0.48);
+            transform: translateY(-5px);
+            background: rgba(6, 182, 212, 0.06);
+            box-shadow: 0 12px 26px -10px rgba(6, 182, 212, 0.2);
+        }
+        .software-card:hover img {
+            transform: scale(1.12) rotate(-4deg);
+        }
+        .software-card:active {
+            transform: scale(0.97);
         }
 
-        .back-to-top.show {
+        /* ============================================================================
+         * 8. 滾動進場動畫（同檔案庫 IntersectionObserver 機制）
+         * ============================================================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
+            will-change: transform, opacity;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ============================================================================
+         * 9. 回到頂部動態光圈按鈕 & Toast 提示 & Modal 彈窗
+         * ============================================================================ */
+        #backToTop {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            width: 52px;
+            height: 52px;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: var(--cyber-bright);
+            text-decoration: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(16px) scale(0.92);
+            transition: all 0.35s var(--smooth-curve);
+            gap: 1px;
+            overflow: hidden;
+        }
+        #backToTop::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            background: conic-gradient(from 0deg, transparent, var(--cyber-primary), transparent, var(--cyber-bright), transparent);
+            border-radius: 50%;
+            z-index: -1;
+            animation: spin-border 4s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #backToTop.show {
             opacity: 1;
             visibility: visible;
             transform: translateY(0) scale(1);
         }
-
-        .back-to-top::before {
-            content: "";
-            position: absolute;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(transparent, transparent, transparent, var(--cyber-blue), transparent);
-            animation: liquidRotate 4s linear infinite;
+        #backToTop:hover::before { opacity: 1; }
+        #backToTop:hover {
+            transform: translateY(-4px) scale(1.06);
+            box-shadow: 0 0 28px var(--cyber-glow);
         }
-
-        .back-to-top::after {
-            content: "";
-            position: absolute;
-            inset: 2px;
-            background: rgba(10, 10, 20, 0.6);
-            backdrop-filter: blur(15px);
-            border-radius: 48px;
-            z-index: 1;
-        }
-
-        .back-to-top .content-wrapper {
-            position: relative;
-            z-index: 2;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .back-to-top i {
-            font-size: 18px;
-            color: var(--cyber-blue);
-            text-shadow: 0 0 10px var(--cyber-blue);
-        }
-
-        .back-to-top .vertical-text {
-            font-size: 13px;
-            writing-mode: vertical-rl;
-            letter-spacing: 6px;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.95);
-            text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
-        }
-
-        .back-to-top:hover {
-            transform: translateY(-5px) scale(1.05);
-            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: #00ffaa;
-            border-radius: 50%;
-            box-shadow: 0 0 10px #00ffaa;
-            margin-right: 12px;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(1.2); }
+        @keyframes spin-border {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
 
         .toast-message {
             position: fixed;
-            bottom: 40px;
+            bottom: 28px;
             left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: rgba(5, 5, 10, 0.95);
-            border-left: 4px solid var(--cyber-blue);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 0.75rem;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transform: translateX(-50%) translateY(24px);
+            background: rgba(7, 7, 12, 0.96);
+            border: 1px solid rgba(6, 182, 212, 0.45);
+            border-left: 4px solid var(--cyber-primary);
+            color: #f8fafc;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+            transition: all 0.35s var(--smooth-curve);
             opacity: 0;
-            z-index: 100;
+            z-index: 250;
             pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
         }
-
         body.light-theme .toast-message {
-            background: rgba(255, 255, 255, 0.95);
-            color: #1a1a2e;
-            border-left-color: #0088b0;
+            background: rgba(255, 255, 255, 0.98);
+            color: #0f172a;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.15);
         }
-
         .toast-message.show {
             transform: translateX(-50%) translateY(0);
             opacity: 1;
         }
 
+        /* 彈窗 Modal */
+        .cyber-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 2, 5, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .cyber-modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .cyber-modal-card {
+            background: var(--modal-bg);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-top-color: rgba(34, 211, 238, 0.5);
+            border-radius: 1.5rem;
+            width: 100%;
+            max-width: 640px;
+            max-height: 86vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 32px rgba(6, 182, 212, 0.15);
+            transform: scale(0.95) translateY(12px);
+            transition: transform 0.35s var(--smooth-curve);
+        }
+        .cyber-modal-backdrop.open .cyber-modal-card {
+            transform: scale(1) translateY(0);
+        }
+
+        /* 頁尾（與檔案庫完全一致） */
+        .footer-module {
+            padding: 4rem 1rem 3rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+        }
         .footer-brand {
             font-family: 'Ma Shan Zheng', cursive;
             font-size: 26px;
-            margin-bottom: 0.5rem;
-            opacity: 0.3;
+            margin-bottom: 0.75rem;
+            opacity: 0.45;
+            letter-spacing: 3px;
         }
-
-        body.light-theme .footer-brand {
-            opacity: 0.7;
-            color: #1a1a2e;
-        }
-
+        body.light-theme .footer-brand { opacity: 0.8; }
         .footer-text {
-            font-size: 13.5px;
-            line-height: 1.4;
+            font-size: 12px;
+            line-height: 1.8;
             letter-spacing: 0.1em;
-            color: var(--footer-text);
             max-width: 800px;
             margin: 0 auto;
             text-transform: uppercase;
-            padding: 0 20px;
+            color: var(--text-muted);
         }
-
         .footer-legal {
-            margin-top: 0.4rem;
-            opacity: 0.8;
-            font-size: 11px;
-            color: var(--footer-text);
+            margin-top: 1rem;
+            font-size: 10px;
+            color: var(--text-muted);
             letter-spacing: 0.05em;
+            opacity: 0.75;
         }
-
-        .brand-title {
-            font-size: 24px;
-            flex-grow: 1;
-            text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .brand-mountain { color: var(--mountain-color); }
-
-        @media (min-width: 768px) {
-            .brand-title { font-size: 38px; }
-        }
-
-        @media (max-width: 640px) {
-            .brand-title span:first-child { display: block; line-height: 1; font-size: 0.8em; }
-            .brand-title { line-height: 1.1; margin: 0 10px; font-size: 18px; }
-            .nav-container { padding-left: 1rem; padding-right: 1rem; }
-            .social-icon-group { gap: 0.5rem !important; }
-            .social-icon { width: 32px; height: 32px; font-size: 0.9rem; }
-        }
-
-        body.light-theme .text-gray-500 { color: #4a4a5a !important; }
-        body.light-theme .text-gray-300 { color: #2d2d3f !important; }
-        body.light-theme .text-gray-700 { color: #2d2d3f !important; }
-        body.light-theme .text-gray-400\/80 { color: rgba(0, 0, 0, 0.5) !important; }
     </style>
 </head>
 <body>
-    <svg style="position: absolute; width: 0; height: 0;">
+    <!-- SVG 液態玻璃濾鏡（桌面瀏覽器啟用，iOS Safari 已自動降級） -->
+    <svg style="position:absolute;width:0;height:0" aria-hidden="true">
         <filter id="lensFilter">
             <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur" />
             <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="lens" />
@@ -614,284 +769,936 @@
         </filter>
     </svg>
 
-    <nav class="fixed top-4 md:top-6 left-0 right-0 z-50 px-4 md:px-6">
-        <div class="container mx-auto nav-container py-2 md:py-3 px-4 md:px-8 rounded-full flex justify-between items-center relative">
-            <div class="flex items-center">
-                <div class="brand-logo-frame cursor-pointer" title="山岳礦工藝 Logo" onclick="window.scrollTo({top:0, behavior:'smooth'})">
-                    <img src="https://cyc-whld.github.io/MC-Server-C08/8.png" alt="Brand Logo">
+    <!-- ============================================================================
+         1. 頂部懸浮膠囊導覽列（手機 / 平板 / 電腦自適應）
+         ============================================================================ -->
+    <nav class="fixed top-3 md:top-5 left-0 right-0 z-50 px-3 sm:px-6">
+        <div class="max-w-6xl mx-auto nav-container py-2 md:py-2.5 px-3.5 sm:px-6 rounded-full flex justify-between items-center gap-2">
+            <!-- 左側：品牌 Logo + 書法標題 -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <div class="brand-logo-frame" title="返回頂部" id="brandLogoBtn">
+                    <img src="https://cyc-whld.github.io/MC-Server-C08/8.png" alt="山岳礦工藝 Logo"
+                         onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'font-shan text-cyan-400 text-lg\'>山</span>';">
+                </div>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-shan text-xl sm:text-2xl md:text-3xl tracking-wider whitespace-nowrap text-[var(--text-main)]">
+                        山岳<span class="text-[var(--cyber-bright)]">礦工藝</span>
+                    </span>
+                    <span class="hidden lg:inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 tracking-widest">
+                        C08_CORE
+                    </span>
                 </div>
             </div>
-            <div class="brand-title font-calligraphy whitespace-nowrap overflow-hidden">
-                <span class="brand-mountain">山岳</span><span class="text-[var(--cyber-blue)]">礦工藝</span>
+
+            <!-- 中間：平板/桌面端快速錨點導航 -->
+            <div class="hidden md:flex items-center gap-1">
+                <a href="#modules-section" class="nav-pill-link">資源中心</a>
+                <a href="#operator-dashboard" class="nav-pill-link">核心監控台</a>
+                <a href="#tech-stack-section" class="nav-pill-link">技術架構</a>
+                <a href="cards1.html" id="navArchiveLink" class="nav-pill-link text-[var(--cyber-bright)]">伺服器檔案庫</a>
             </div>
-            <div class="flex items-center gap-2 md:gap-4 social-icon-group">
-                <a href="https://discord.gg/szbEv4gM" target="_blank" class="social-icon icon-discord"><i class="fa-brands fa-discord"></i></a>
-                <a href="https://github.com/CYC-WHLD" target="_blank" class="social-icon icon-github flex"><i class="fa-brands fa-github"></i></a>
-                <a href="https://www.instagram.com/cycldmt09/" target="_blank" class="social-icon icon-ig"><i class="fa-brands fa-instagram"></i></a>
-                <button id="themeToggle" class="social-icon theme-toggle flex" title="切換淺色/深色模式">
-                    <i class="fa-solid fa-sun"></i>
-                </button>
-            </div>
+
+            <!-- 右側：社群連結與主題切換 -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0" id="navSocialGroup"></div>
         </div>
     </nav>
 
+    <!-- ============================================================================
+         2. 主視覺區塊（Hero Section）
+         ============================================================================ -->
     <section class="hero-section" id="top">
-        <div class="text-[var(--cyber-blue)] font-mono tracking-[0.2em] md:tracking-[0.4em] text-[18px] md:text-[24px] mb-4 uppercase opacity-60">生電 探索 生存 冒險 工業 建築</div>
-        <h1 class="cyber-title font-mono tracking-tighter">C08 Minecraft Server</h1>
-        <p class="text-gray-500 mb-10 text-[16px] md:text-[20px] tracking-[0.1em] md:tracking-[0.2em] font-light max-w-3xl leading-relaxed">
-            在像素的邊界，構築未來的秩序。<br>
-            <span class="text-[14px] md:text-[18px] mt-2 block opacity-45 italic font-mono">Since 2026</span>
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[var(--cyber-bright)] font-mono text-xs sm:text-sm tracking-[0.22em] mb-5 uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span id="heroKeywords">生電 · 探索 · 生存 · 冒險 · 工業 · 建築</span>
+        </div>
+
+        <h1 class="cyber-title font-mono" id="heroTitle">C08 Minecraft Server</h1>
+
+        <p class="text-[var(--text-muted)] mb-8 text-base sm:text-lg md:text-xl tracking-[0.08em] md:tracking-[0.16em] font-light max-w-2xl leading-relaxed px-2">
+            <span id="heroSubtitle">在像素的邊界，構築未來的秩序。</span>
+            <span class="text-xs sm:text-sm mt-2 block opacity-65 font-mono" id="heroSince">FABRIC 26.2 · JAVA &amp; BEDROCK CROSSPLAY · SINCE 2026</span>
         </p>
-        <div class="flex flex-col md:flex-row gap-4 items-center">
-            <button onclick="copyIP()" class="cyber-button">
-                <i data-lucide="copy" class="w-4 h-4"></i> 複製伺服器地址
+
+        <!-- 主要操作按鈕群 -->
+        <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md sm:max-w-none justify-center items-stretch sm:items-center px-4 sm:px-0 mb-7">
+            <button id="copyIpBtn" class="cyber-btn-primary">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>複製伺服器地址</span>
             </button>
-            <div class="flex flex-wrap gap-4 justify-center">
-                <div class="status-container">
-                    <div class="status-dot"></div>
-                    <span class="font-mono text-[14px] text-gray-300 tracking-normal font-bold">ONLINE: 2 / 50</span>
+            <button id="openConnectModalBtn" class="cyber-btn-secondary">
+                <i data-lucide="terminal" class="w-4 h-4 text-[var(--cyber-bright)]"></i>
+                <span>快速連線與指令指南</span>
+            </button>
+        </div>
+
+        <!-- 即時狀態資訊列 -->
+        <div class="flex flex-wrap gap-2.5 sm:gap-3 justify-center items-center px-2">
+            <div class="status-pill">
+                <div class="status-dot" id="serverStatusDot"></div>
+                <span class="font-mono text-xs sm:text-sm font-bold tracking-wide" id="serverOnlineText">狀態檢測中...</span>
+            </div>
+            <div class="status-pill">
+                <i data-lucide="users" class="text-[var(--cyber-bright)] w-4 h-4 shrink-0"></i>
+                <span class="font-mono text-xs sm:text-sm font-bold tracking-wide" id="registeredPlayersText">已註冊玩家: 41人</span>
+            </div>
+            <div class="status-pill hidden sm:inline-flex">
+                <i data-lucide="cpu" class="text-[var(--cyber-bright)] w-4 h-4 shrink-0"></i>
+                <span class="font-mono text-xs sm:text-sm font-bold tracking-wide" id="serverCoreText">CORE: FABRIC 26.2</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================================
+         3. 最新公告預覽橫幅（與《伺服器檔案庫》直接連動）
+         ============================================================================ -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 mb-10 reveal">
+        <div class="cyber-glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-l-4 border-l-[var(--cyber-primary)]">
+            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div class="p-2.5 rounded-xl bg-cyan-500/12 border border-cyan-500/30 text-[var(--cyber-bright)] shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
                 </div>
-                <div class="status-container">
-                    <i data-lucide="users" class="text-cyan-400 w-5 h-5"></i>
-                    <span class="font-mono text-[14px] text-gray-300 tracking-normal font-bold">已註冊玩家: 41人</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap mb-1">
+                        <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-cyan-500/15 border border-cyan-500/35 text-[var(--cyber-bright)] uppercase tracking-wider">LATEST PATCH</span>
+                        <span class="text-xs font-mono text-[var(--text-muted)]" id="latestPatchMeta">LOG #30 · 2026-06-28</span>
+                    </div>
+                    <div class="text-sm sm:text-base font-bold text-[var(--text-main)] truncate" id="latestPatchTitle">
+                        檔案庫與介面視覺潤色修飾 — 支援全文檢索與 2027 跨年度架構
+                    </div>
+                </div>
+            </div>
+            <a id="latestPatchLink" href="cards1.html#2026-30"
+               class="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-500/12 border border-cyan-500/35 text-[var(--cyber-bright)] hover:bg-cyan-500/22 transition-all text-xs font-mono font-bold shrink-0">
+                <span>前往檔案庫查看詳情</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- ============================================================================
+         4. 資源控制中心（資料驅動渲染 + OPEN / SOON 狀態標籤）
+         ============================================================================ -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 reveal" id="modules-section">
+        <div class="text-center mb-10 md:mb-12">
+            <div class="text-[var(--cyber-bright)] font-mono text-[10px] sm:text-xs tracking-[0.35em] uppercase mb-2 opacity-75">
+                CORE_DATA_ACCESS · SELECTION MODULES
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-[var(--text-main)] tracking-tight">資源控制中心</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="resourceModulesGrid"></div>
+    </section>
+
+    <!-- ============================================================================
+         5. 山岳礦工藝核心監控台（Operator Dashboard 升級版 + 響應式 3D 地球儀）
+         ============================================================================ -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 reveal" id="operator-dashboard">
+        <div class="dash-main-container rounded-3xl p-5 sm:p-7 md:p-9 relative overflow-hidden">
+            <!-- 終端機頂部標題列 -->
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-subtle)] pb-4 mb-6 md:mb-8">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                    <span class="font-mono text-[var(--cyber-bright)] tracking-[0.18em] text-sm sm:text-base md:text-lg font-bold">
+                        C08 SERVER TELEMETRY &amp; COMMAND DECK
+                    </span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="hidden sm:inline font-mono text-[11px] text-[var(--text-muted)]">NODE: TAIWAN_MAIN</span>
+                    <div class="flex gap-1.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-red-500/80"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 三欄核心面板（手機單欄 / 平板與桌面 12 欄網格） -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-stretch">
+                <!-- 左欄：伺服器真實運作指標 -->
+                <div class="md:col-span-4 dash-panel rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] tracking-wider mb-4">
+                            <span>SERVER VITALS</span>
+                            <span class="text-emerald-400 font-bold">● STABLE</span>
+                        </div>
+                        <div class="space-y-4" id="dashboardVitalsList"></div>
+                    </div>
+                </div>
+
+                <!-- 中欄：Three.js 3D 太空地球儀（全尺寸響應式自適應） -->
+                <div class="md:col-span-4 globe-column py-2">
+                    <div class="globe-wrapper">
+                        <canvas id="dash-globe-canvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 右欄：玩家實用指令與快捷終端 -->
+                <div class="md:col-span-4 dash-panel rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] tracking-wider mb-4">
+                            <span>QUICK TERMINAL</span>
+                            <span class="text-[var(--cyber-bright)]">INTERACTIVE</span>
+                        </div>
+                        <div class="space-y-2.5" id="dashboardCommandList"></div>
+                    </div>
+
+                    <div class="mt-5 pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-mono text-[var(--text-muted)] tracking-wider">UPCOMING MILESTONE</span>
+                        <span class="font-mono text-xs sm:text-sm font-bold text-[var(--cyber-bright)] tracking-wider" id="dashboardMilestone">
+                            2027 SEASON READY
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-<section class="container mx-auto px-6 resource-section">
-    <div class="text-center mb-16">
-        <h2 class="text-[28px] md:text-[36px] font-black mb-2 text-white">資源控制中心</h2>
-        <p class="text-[14px] md:text-[16px] font-mono tracking-[0.4em] text-gray-700 uppercase">Selection Modules</p>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-        <div class="glass-container group" onclick="window.location.href='cards1.html'">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="database"></i><h3 class="font-bold text-lg mb-1">伺服器資料庫</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">查看伺服器版本更新日誌。</p></div>
-        </div>
-        <div class="glass-container group" onclick="window.location.href='cards2.html'">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="map"></i><h3 class="font-bold text-lg mb-1">連線IP資訊</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">獲得VPN與IP位置。</p></div>
-        </div>
-        <div class="glass-container group" onclick="showToast('功能教學頁面建置中')">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="zap"></i><h3 class="font-bold text-lg mb-1">特殊功能用法</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">了解特殊功能如何使用。</p></div>
-        </div>
-        <div class="glass-container group" onclick="showToast('合成表頁面建置中')">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="flask-conical"></i><h3 class="font-bold text-lg mb-1">特殊物品合成表</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">物品合成與取得指南。</p></div>
-        </div>
-        <div class="glass-container group" onclick="window.location.href='cards5.html'">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="package"></i><h3 class="font-bold text-lg mb-1">資源包下載</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">專屬資源包存放區。</p></div>
-        </div>
-        <div class="glass-container group" onclick="showToast('玩家模型頁面建置中')">
-            <div class="card-solid-base"></div><div class="glass-filter"></div><div class="glass-overlay"></div><div class="glass-specular"></div>
-            <div class="glass-content glass-item"><i data-lucide="users"></i><h3 class="font-bold text-lg mb-1">伺服器玩偶</h3><p class="text-[12px] text-gray-400/80 font-mono tracking-widest">已授權的玩家模型。</p></div>
-        </div>
-    </div>
-</section>
+    <!-- ============================================================================
+         6. 軟體與技術架構棧（分類篩選 + 穩定 CDN 圖示與防破圖機制）
+         ============================================================================ -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 reveal" id="tech-stack-section">
+        <div class="text-center mb-8">
+            <div class="text-[var(--cyber-bright)] font-mono text-[10px] sm:text-xs tracking-[0.35em] uppercase mb-2 opacity-75">
+                INFRASTRUCTURE · SOFTWARE &amp; TECH STACK
+            </div>
+            <h2 class="text-2xl sm:text-3xl md:text-4xl font-black text-[var(--text-main)] tracking-tight mb-5">軟體技術架構</h2>
 
-    <footer class="py-12 text-center border-t border-white/5 bg-[#030307]" style="background-color: var(--footer-bg);">
-        <div class="footer-brand">山岳<span class="text-[var(--cyber-blue)]">礦工藝</span></div>
+            <!-- 分類篩選列 -->
+            <div class="flex flex-wrap justify-center gap-2" id="techCategoryFilters"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4" id="techStackGrid"></div>
+    </section>
+
+    <!-- ============================================================================
+         7. 頁尾版權宣告（與《伺服器檔案庫》完全同調）
+         ============================================================================ -->
+    <footer class="footer-module">
+        <div class="footer-brand">山岳<span class="text-[var(--cyber-bright)]">礦工藝</span></div>
         <div class="footer-text font-mono">
-            Copyright © 2026 山岳礦工藝團隊. All rights reserved.<br>
+            Copyright © 2026-2027 山岳礦工藝團隊. All rights reserved.<br>
             Website developed by Inperial Storm. Server functions by Itsuki_Iridium.
             <div class="footer-legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.</div>
         </div>
     </footer>
 
-    <a href="#top" id="backToTop" class="back-to-top">
-        <div class="content-wrapper"><i class="fa-solid fa-chevron-up"></i><span class="vertical-text">返回頂層</span></div>
+    <!-- 回到頂部旋轉光圈按鈕 -->
+    <a href="#top" id="backToTop" aria-label="返回頂部">
+        <i class="fa-solid fa-chevron-up text-sm"></i>
+        <span class="text-[8px] font-mono font-bold tracking-widest">TOP</span>
     </a>
+
+    <!-- 系統通知 Toast -->
     <div id="toast" class="toast-message"></div>
 
+    <!-- ============================================================================
+         8. 快速連線與實用指令彈窗（Modal）
+         ============================================================================ -->
+    <div id="connectModal" class="cyber-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="cyber-modal-card p-5 sm:p-7">
+            <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-[var(--cyber-bright)]">
+                        <i data-lucide="terminal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-mono text-[var(--cyber-bright)] tracking-widest uppercase">CONNECTION_PROTOCOL</div>
+                        <h3 id="modalTitle" class="text-lg sm:text-xl font-black text-[var(--text-main)]">快速連線與玩家指令指南</h3>
+                    </div>
+                </div>
+                <button id="closeModalBtn" class="p-2 rounded-xl bg-white/5 hover:bg-cyan-500/15 text-[var(--text-muted)] hover:text-[var(--cyber-bright)] transition-colors cursor-pointer" aria-label="關閉彈窗">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- 步驟 1：伺服器位址 -->
+                <div class="p-4 rounded-2xl bg-cyan-500/[0.05] border border-cyan-500/25">
+                    <div class="text-xs font-mono text-[var(--cyber-bright)] font-bold mb-1.5">STEP 01 · 伺服器連線位址（JAVA / 基岩版）</div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <code class="font-mono text-base sm:text-lg font-bold text-[var(--text-main)] bg-black/25 px-3 py-1.5 rounded-lg border border-white/10" id="modalServerIp">
+                            26.77.136.232
+                        </code>
+                        <button onclick="copyIP()" class="cyber-btn-primary py-2 px-4 text-xs">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>複製 IP 位址</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-[var(--text-muted)] mt-2">
+                        ※ 連線前請先開啟 <strong class="text-[var(--text-main)]">Radmin VPN</strong> 或 <strong class="text-[var(--text-main)]">Tailscale</strong> 虛擬區網，詳細網路名稱與密碼請至「連線IP資訊」或 Discord 頻道查看。
+                    </p>
+                </div>
+
+                <!-- 步驟 2：版本與資源包 -->
+                <div class="p-4 rounded-2xl bg-white/[0.02] border border-[var(--border-subtle)]">
+                    <div class="text-xs font-mono text-[var(--cyber-bright)] font-bold mb-2">STEP 02 · 遊戲客戶端需求</div>
+                    <ul class="space-y-1.5 text-xs sm:text-sm text-[var(--text-body)]">
+                        <li>● <strong class="text-[var(--text-main)]">核心版本</strong>：Minecraft Java <span class="font-mono text-[var(--cyber-bright)]">26.2</span>（支援基岩版跨平台連線）</li>
+                        <li>● <strong class="text-[var(--text-main)]">專屬資源包</strong>：請下載最新 <span class="font-mono text-[var(--cyber-bright)]">v308 資源包</span>，以正確顯示鍛造武器、釀酒桶與魔法道具模型。</li>
+                    </ul>
+                </div>
+
+                <!-- 步驟 3：伺服器常用功能速查 -->
+                <div class="p-4 rounded-2xl bg-white/[0.02] border border-[var(--border-subtle)]">
+                    <div class="text-xs font-mono text-[var(--cyber-bright)] font-bold mb-2.5">STEP 03 · 伺服器實用指令與操作速查</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                        <div class="p-2.5 rounded-xl bg-black/20 border border-white/5">
+                            <span class="font-mono font-bold text-[var(--cyber-bright)]">/tpa &lt;玩家&gt;</span>
+                            <div class="text-[var(--text-muted)] mt-0.5">發送玩家傳送請求（基岩版可使用通用菜單回應）</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/20 border border-white/5">
+                            <span class="font-mono font-bold text-[var(--cyber-bright)]">按 G 鍵 / 通用菜單</span>
+                            <div class="text-[var(--text-muted)] mt-0.5">開啟組隊系統與快捷功能介面</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/20 border border-white/5">
+                            <span class="font-mono font-bold text-[var(--cyber-bright)]">綠寶石銀行</span>
+                            <div class="text-[var(--text-muted)] mt-0.5">儲存一般綠寶石並支援玩家間安全轉帳</div>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-black/20 border border-white/5">
+                            <span class="font-mono font-bold text-[var(--cyber-bright)]">蹲下 + 點擊石碑</span>
+                            <div class="text-[var(--text-muted)] mt-0.5">擁有者進入傳送石碑網域與權限設定模式</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap justify-between items-center gap-2">
+                <a href="cards2.html" class="text-xs font-mono text-[var(--cyber-bright)] hover:underline flex items-center gap-1">
+                    <span>前往完整「連線IP資訊」頁面</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <button onclick="closeConnectModal()" class="cyber-btn-secondary py-2 px-4 text-xs">完成</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        lucide.createIcons();
-
-        (function() {
-            const body = document.body;
-            const toggleBtn = document.getElementById('themeToggle');
-            const icon = toggleBtn.querySelector('i');
-
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'light') {
-                body.classList.add('light-theme');
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-            } else {
-                body.classList.remove('light-theme');
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-            }
-
-            toggleBtn.addEventListener('click', () => {
-                body.classList.toggle('light-theme');
-                if (body.classList.contains('light-theme')) {
-                    localStorage.setItem('theme', 'light');
-                    icon.classList.remove('fa-sun');
-                    icon.classList.add('fa-moon');
-                } else {
-                    localStorage.setItem('theme', 'dark');
-                    icon.classList.remove('fa-moon');
-                    icon.classList.add('fa-sun');
-                }
-            });
-        })();
-
-        const initHologram = () => {
-            const canvas = document.getElementById('hologram-canvas');
-            const section = canvas.parentElement;
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(40, section.clientWidth / section.clientHeight, 0.1, 1000);
-            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-            renderer.setSize(section.clientWidth, section.clientHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-            scene.add(new THREE.AmbientLight(0xffffff, 0.4));
-            const sunLight = new THREE.DirectionalLight(0xffffff, 1.6);
-            sunLight.position.set(10, 8, 10);
-            scene.add(sunLight);
-
-            const starsGeometry = new THREE.BufferGeometry();
-            const starsPositions = new Float32Array(3000 * 3);
-            for (let i = 0; i < 9000; i += 3) {
-                const r = 200 + Math.random() * 100;
-                const theta = Math.random() * Math.PI * 2;
-                const phi = Math.random() * Math.PI;
-                starsPositions[i] = r * Math.sin(phi) * Math.cos(theta);
-                starsPositions[i + 1] = r * Math.sin(phi) * Math.sin(theta);
-                starsPositions[i + 2] = r * Math.cos(phi);
-            }
-            starsGeometry.setAttribute('position', new THREE.BufferAttribute(starsPositions, 3));
-            const stars = new THREE.Points(starsGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.3, transparent: true, opacity: 0.7 }));
-            scene.add(stars);
-
-            const earthSystem = new THREE.Group();
-            scene.add(earthSystem);
-            earthSystem.rotation.x = 23.5 * Math.PI / 180;
-
-            const textureLoader = new THREE.TextureLoader();
-            const earthMap = textureLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
-            const earthGeo = new THREE.SphereGeometry(2, 64, 64);
-            const earthMat = new THREE.MeshStandardMaterial({ map: earthMap, roughness: 0.6, metalness: 0.1 });
-            const earth = new THREE.Mesh(earthGeo, earthMat);
-            earthSystem.add(earth);
-
-            const cloudMap = textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png');
-            const cloudGeo = new THREE.SphereGeometry(2.03, 64, 64);
-            const cloudMat = new THREE.MeshStandardMaterial({ map: cloudMap, transparent: true, depthWrite: false, opacity: 0.6 });
-            const clouds = new THREE.Mesh(cloudGeo, cloudMat);
-            earthSystem.add(clouds);
-
-            const moonMap = textureLoader.load('https://threejs.org/examples/textures/planets/moon_1024.jpg');
-            const moon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 32, 32), new THREE.MeshStandardMaterial({ map: moonMap, roughness: 0.9 }));
-            earthSystem.add(moon);
-
-            const moonData = { radius: 7.5, speed: 0.0035, angle: 0, inclination: 35 * Math.PI / 180 };
-            const ships = [];
-            for (let i = 0; i < 6; i++) {
-                const color = i < 3 ? 0x00ffff : 0xff9900;
-                const group = new THREE.Group();
-                const s = 0.5;
-                group.add(new THREE.Mesh(new THREE.BoxGeometry(0.2 * s, 0.1 * s, 0.5 * s), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5 })));
-                group.add(new THREE.Mesh(new THREE.BoxGeometry(0.6 * s, 0.02 * s, 0.2 * s), new THREE.MeshStandardMaterial({ color })));
-                group.userData = { speed: 0.015 + Math.random() * 0.01, offset: Math.random() * Math.PI * 2, radius: 3.5 + Math.random() * 1.5, yOffset: (Math.random() - 0.5) * 1.5 };
-                ships.push(group);
-                earthSystem.add(group);
-            }
-
-            camera.position.set(0, 1.5, 13);
-            camera.lookAt(0, 0, 0);
-
-            let time = 0;
-            const animate = () => {
-                requestAnimationFrame(animate);
-                time += 0.01;
-                earth.rotation.y += 0.001;
-                clouds.rotation.y += 0.0012;
-                clouds.rotation.z = Math.sin(time * 0.1) * 0.05;
-                stars.rotation.y += 0.0001;
-                moonData.angle += moonData.speed;
-                moon.position.x = Math.cos(moonData.angle) * moonData.radius;
-                moon.position.z = Math.sin(moonData.angle) * moonData.radius;
-                moon.position.y = Math.sin(moonData.angle) * moonData.radius * Math.sin(moonData.inclination);
-                moon.rotation.y += 0.002;
-                ships.forEach((ship) => {
-                    const sd = ship.userData;
-                    const angle = time * sd.speed * 4 + sd.offset;
-                    ship.position.x = Math.cos(angle) * sd.radius;
-                    ship.position.z = Math.sin(angle) * sd.radius;
-                    ship.position.y = Math.sin(time * 0.5 + sd.offset) * 0.8 + sd.yOffset;
-                    ship.lookAt(Math.cos(angle + 0.1) * sd.radius, Math.sin((time + 0.025) * 0.5 + sd.offset) * 0.8 + sd.yOffset, Math.sin(angle + 0.1) * sd.radius);
-                });
-                renderer.render(scene, camera);
-            };
-            animate();
-
-            window.addEventListener('resize', () => {
-                camera.aspect = section.clientWidth / section.clientHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(section.clientWidth, section.clientHeight);
-            });
+        /* ============================================================================
+         * 1. 全站結構化設定檔（SITE_CONFIG / RESOURCE_MODULES / DASHBOARD_CONFIG / TECH_STACK）
+         *    未來修改 IP、人數、最新公告、新賽季倒數或新增卡片，只需調整此處資料即可！
+         * ============================================================================ */
+        const SITE_CONFIG = {
+            serverIp: "26.77.136.232",
+            vpnNetworkHint: "MC-Server-C08",
+            enableLiveStatusQuery: true, // 自動向 mcsrvstat API 查詢狀態；內網 VPN IP 查無公開回應時自動顯示專線狀態
+            archiveUrl: "cards1.html",   // 若將檔案庫獨立命名為「山岳礦工藝_伺服器檔案庫.html」，可在此修改連結
+            upcoming2027Target: "2026-12-25T00:00:00+08:00",
+            hero: {
+                keywords: "生電 · 探索 · 生存 · 冒險 · 工業 · 建築",
+                title: "C08 Minecraft Server",
+                subtitle: "在像素的邊界，構築未來的秩序。",
+                since: "FABRIC 26.2 · JAVA & BEDROCK CROSSPLAY · SINCE 2026"
+            },
+            status: {
+                defaultOnline: 2,
+                maxPlayers: 50,
+                registeredPlayers: 41,
+                coreVersion: "FABRIC 26.2"
+            },
+            latestPatch: {
+                id: "30",
+                year: "2026",
+                date: "2026-06-28",
+                title: "檔案庫與介面視覺潤色修飾 — 支援全文檢索與 2027 跨年度架構"
+            },
+            socials: [
+                { name: "Discord", url: "https://discord.gg/szbEv4gM", icon: "fa-brands fa-discord", class: "icon-discord" },
+                { name: "GitHub", url: "https://github.com/CYC-WHLD", icon: "fa-brands fa-github", class: "icon-github" },
+                { name: "Instagram", url: "https://www.instagram.com/cycldmt09/", icon: "fa-brands fa-instagram", class: "icon-ig" }
+            ]
         };
 
-        function showToast(message) {
-            const t = document.getElementById('toast');
-            t.innerText = `>> ${message}`;
-            t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 3000);
-        }
+        const RESOURCE_MODULES = [
+            {
+                id: "database",
+                icon: "database",
+                title: "伺服器檔案庫",
+                desc: "查看 2026-2027 完整版本更新日誌與時間軸。",
+                status: "OPEN",
+                actionType: "nav",
+                target: "cards1.html"
+            },
+            {
+                id: "ip-info",
+                icon: "map",
+                title: "連線IP資訊",
+                desc: "獲得 Radmin VPN、Tailscale 與伺服器位置。",
+                status: "OPEN",
+                actionType: "nav",
+                target: "cards2.html"
+            },
+            {
+                id: "resource-pack",
+                icon: "package",
+                title: "資源包下載",
+                desc: "下載專屬 v308 武器、釀酒與魔法材質包。",
+                status: "OPEN",
+                actionType: "nav",
+                target: "cards5.html"
+            },
+            {
+                id: "special-features",
+                icon: "zap",
+                title: "特殊功能用法",
+                desc: "鍛刀淬火、釀酒蒸餾、魔法祭壇與銀行教學。",
+                status: "SOON",
+                actionType: "toast",
+                target: "功能教學百科建置中，敬請期待"
+            },
+            {
+                id: "recipes",
+                icon: "flask-conical",
+                title: "特殊物品合成表",
+                desc: "化學工作台、精煉爐與進階合金合成指南。",
+                status: "SOON",
+                actionType: "toast",
+                target: "合成表資料庫建置中，敬請期待"
+            },
+            {
+                id: "player-models",
+                icon: "users",
+                title: "伺服器玩偶",
+                desc: "已授權的玩家專屬紀念模型展示區。",
+                status: "SOON",
+                actionType: "toast",
+                target: "玩家模型展示頁面建置中"
+            }
+        ];
 
-        window.addEventListener('DOMContentLoaded', () => {
-            requestAnimationFrame(() => {
-                setTimeout(initHologram, 50);
-            });
-            const track = document.getElementById('sliderTrack');
-            const items = track.innerHTML;
-            track.innerHTML = items + items;
-        });
+        const TECH_CATEGORIES = [
+            { id: "all", label: "全部架構" },
+            { id: "game", label: "遊戲與模組" },
+            { id: "network", label: "連線與維運" },
+            { id: "dev", label: "核心開發技術" }
+        ];
 
-        const backToTopBtn = document.getElementById('backToTop');
-        window.addEventListener('scroll', () => {
-            if (window.pageYOffset > 300) backToTopBtn.classList.add('show');
-            else backToTopBtn.classList.remove('show');
-        });
+        // 全面採用穩定官方 CDN（Devicon / Wikimedia / SimpleIcons），並內建防破圖機制
+        const TECH_STACK = [
+            { name: "Minecraft", category: "game", url: "https://www.minecraft.net/", img: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/minecraft.png" },
+            { name: "Fabric", category: "game", url: "https://fabricmc.net/", img: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/fabricmc.png" },
+            { name: "Forge", category: "game", url: "https://files.minecraftforge.net/", img: "https://avatars.githubusercontent.com/u/1390178?s=200&v=4" },
+            { name: "Modrinth", category: "game", url: "https://modrinth.com/", img: "https://avatars.githubusercontent.com/u/67560307?s=200&v=4" },
+            { name: "Java", category: "dev", url: "https://www.java.com/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg" },
 
-        function copyIP() {
-            const ip = "26.77.136.232";
-            navigator.clipboard.writeText(ip).then(() => showToast(`SUCCESS: ADDRESS [${ip}] COPIED`));
-        }
+            { name: "Radmin VPN", category: "network", url: "https://www.radmin-vpn.com/", img: "https://www.radmin-vpn.com/favicon.ico" },
+            { name: "Tailscale", category: "network", url: "https://tailscale.com/", img: "https://avatars.githubusercontent.com/u/48932923?s=200&v=4" },
+            { name: "Cloudflare", category: "network", url: "https://www.cloudflare.com/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cloudflare/cloudflare-original.svg" },
+            { name: "GitHub", category: "network", url: "https://github.com/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg", invertDark: true },
+            { name: "Discord", category: "network", url: "https://discord.com/", img: "https://cdn.jsdelivr.net/gh/walkxcode/dashboard-icons/png/discord.png" },
+
+            { name: "VS Code", category: "dev", url: "https://code.visualstudio.com/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg" },
+            { name: "HTML5", category: "dev", url: "https://developer.mozilla.org/zh-TW/docs/Web/HTML", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" },
+            { name: "CSS3", category: "dev", url: "https://developer.mozilla.org/zh-TW/docs/Web/CSS", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" },
+            { name: "JavaScript", category: "dev", url: "https://developer.mozilla.org/zh-TW/docs/Web/JavaScript", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" },
+            { name: "gradlew", category: "dev", url: "https://gradle.org/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/gradle/gradle-original.svg", invertDark: true },
+            { name: "React", category: "dev", url: "https://react.dev/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
+            { name: "Node.js", category: "dev", url: "https://nodejs.org/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
+            { name: "Python", category: "dev", url: "https://www.python.org/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" },
+            { name: "MySQL", category: "dev", url: "https://www.mysql.com/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" },
+            { name: "Rust", category: "dev", url: "https://www.rust-lang.org/", img: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/rust/rust-original.svg", invertDark: true }
+        ];
+
+        /* ============================================================================
+         * 2. 核心互動邏輯與動態渲染
+         * ============================================================================ */
+        (function() {
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+            const body = document.body;
+
+            let activeTechCategory = 'all';
+            let globeSceneRef = null;
+
+            function showToast(message) {
+                const toastEl = $('#toast');
+                if (!toastEl) return;
+                toastEl.innerText = `>> ${message}`;
+                toastEl.classList.add('show');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+            }
+
+            function copyText(text, successMsg) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast(successMsg))
+                        .catch(() => fallbackCopy(text, successMsg));
+                } else {
+                    fallbackCopy(text, successMsg);
+                }
+            }
+
+            function fallbackCopy(text, successMsg) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            }
+
+            function copyIP() {
+                copyText(SITE_CONFIG.serverIp, `已複製伺服器位址 [${SITE_CONFIG.serverIp}]`);
+            }
+
+            // 1. 渲染導覽列社群按鈕與主題切換器
+            function renderNavbarSocials() {
+                const group = $('#navSocialGroup');
+                if (!group) return;
+                const socialsHtml = SITE_CONFIG.socials.map(s => `
+                    <a href="${s.url}" target="_blank" rel="noopener noreferrer" class="social-icon ${s.class}" aria-label="${s.name}" title="${s.name}">
+                        <i class="${s.icon}"></i>
+                    </a>
+                `).join('');
+
+                group.innerHTML = `
+                    ${socialsHtml}
+                    <button id="themeToggle" class="social-icon theme-toggle" title="切換深色 / 淺色模式" aria-label="切換主題">
+                        <i class="fa-solid fa-sun"></i>
+                    </button>
+                `;
+            }
+
+            // 2. 初始化雙色主題（與 localStorage('theme') 互通）
+            function initTheme() {
+                const themeToggleBtn = $('#themeToggle');
+                const themeIcon = themeToggleBtn?.querySelector('i');
+                const saved = localStorage.getItem('theme');
+
+                const applyTheme = (isLight) => {
+                    body.classList.toggle('light-theme', isLight);
+                    if (themeIcon) {
+                        themeIcon.classList.toggle('fa-sun', !isLight);
+                        themeIcon.classList.toggle('fa-moon', isLight);
+                    }
+                    // 同步調整技術棧 GitHub 圖示反色
+                    $$('.tech-invert-dark').forEach(img => {
+                        img.style.filter = isLight ? 'none' : 'invert(1) brightness(1.15)';
+                    });
+                };
+
+                applyTheme(saved === 'light');
+
+                themeToggleBtn?.addEventListener('click', () => {
+                    const willBeLight = !body.classList.contains('light-theme');
+                    localStorage.setItem('theme', willBeLight ? 'light' : 'dark');
+                    applyTheme(willBeLight);
+                });
+            }
+
+            // 3. 查詢伺服器即時狀態（自動適應公開 IP 與虛擬內網 VPN 模式）
+            async function initServerStatus() {
+                const dotEl = $('#serverStatusDot');
+                const onlineEl = $('#serverOnlineText');
+                const regEl = $('#registeredPlayersText');
+                const coreEl = $('#serverCoreText');
+
+                if (regEl) regEl.textContent = `已註冊玩家: ${SITE_CONFIG.status.registeredPlayers}人`;
+                if (coreEl) coreEl.textContent = `CORE: ${SITE_CONFIG.status.coreVersion}`;
+
+                if (!SITE_CONFIG.enableLiveStatusQuery) {
+                    if (onlineEl) onlineEl.textContent = `ONLINE: ${SITE_CONFIG.status.defaultOnline} / ${SITE_CONFIG.status.maxPlayers}`;
+                    return;
+                }
+
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 3500);
+                    const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(SITE_CONFIG.serverIp)}`, {
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.online) {
+                            const current = data.players?.online ?? SITE_CONFIG.status.defaultOnline;
+                            const max = data.players?.max ?? SITE_CONFIG.status.maxPlayers;
+                            if (onlineEl) onlineEl.textContent = `ONLINE: ${current} / ${max}`;
+                            return;
+                        }
+                    }
+                } catch (_) {
+                    // 內網 VPN IP（26.x.x.x）無法由外部 API 直接 ping 到屬正常現象，切換為 VPN 專線狀態顯示
+                }
+
+                if (dotEl) dotEl.classList.add('lan-mode');
+                if (onlineEl) onlineEl.textContent = `VPN 專線運行中 · 容量 ${SITE_CONFIG.status.maxPlayers} 人`;
+            }
+
+            // 4. 渲染最新更新預覽橫幅
+            function renderLatestPatchBanner() {
+                const p = SITE_CONFIG.latestPatch;
+                const metaEl = $('#latestPatchMeta');
+                const titleEl = $('#latestPatchTitle');
+                const linkEl = $('#latestPatchLink');
+                const navArchiveEl = $('#navArchiveLink');
+
+                if (metaEl) metaEl.textContent = `LOG #${p.id} · ${p.date}`;
+                if (titleEl) titleEl.textContent = p.title;
+                if (linkEl) linkEl.href = `${SITE_CONFIG.archiveUrl}#${p.year}-${p.id}`;
+                if (navArchiveEl) navArchiveEl.href = SITE_CONFIG.archiveUrl;
+            }
+
+            // 5. 渲染資源控制中心卡片
+            function renderResourceModules() {
+                const grid = $('#resourceModulesGrid');
+                if (!grid) return;
+
+                grid.innerHTML = RESOURCE_MODULES.map(mod => {
+                    const isOpen = mod.status === 'OPEN';
+                    const badgeHtml = isOpen
+                        ? `<span class="absolute top-4 right-4 z-10 px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-cyan-500/12 border border-cyan-500/30 text-[var(--cyber-bright)] tracking-wider">OPEN</span>`
+                        : `<span class="absolute top-4 right-4 z-10 px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-white/5 border border-white/10 text-[var(--text-muted)] tracking-wider">SOON</span>`;
+
+                    return `
+                        <div class="glass-container group" data-action-type="${mod.actionType}" data-target="${mod.target}">
+                            ${badgeHtml}
+                            <div class="card-solid-base"></div>
+                            <div class="glass-filter"></div>
+                            <div class="glass-overlay"></div>
+                            <div class="glass-specular"></div>
+                            <div class="glass-content">
+                                <div class="glass-item-icon">
+                                    <i data-lucide="${mod.icon}" class="w-6 h-6"></i>
+                                </div>
+                                <h3 class="font-bold text-lg text-[var(--text-main)] tracking-tight">${mod.title}</h3>
+                                <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed max-w-[240px]">${mod.desc}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                grid.querySelectorAll('.glass-container').forEach(card => {
+                    card.addEventListener('click', () => {
+                        const type = card.getAttribute('data-action-type');
+                        const target = card.getAttribute('data-target');
+                        if (type === 'nav' && target) {
+                            window.location.href = target;
+                        } else if (type === 'toast' && target) {
+                            showToast(target);
+                        }
+                    });
+                });
+            }
+
+            // 6. 渲染核心監控台指標與快捷終端
+            function renderDashboard() {
+                const vitalsEl = $('#dashboardVitalsList');
+                const cmdEl = $('#dashboardCommandList');
+
+                if (vitalsEl) {
+                    const vitals = [
+                        { label: "SERVER CORE", value: "Fabric 26.2", sub: "支援基岩版跨平台連線" },
+                        { label: "RESOURCE PACK", value: "v308", sub: "鍛刀 / 釀酒 / 魔法專屬材質" },
+                        { label: "REGISTERED PLAYERS", value: `${SITE_CONFIG.status.registeredPlayers} 人`, sub: "白名單與網域系統運作中" },
+                        { label: "2027 NEW SEASON", value: "-- 天", id: "dashSeasonCountdown", sub: "2027 新賽季倒數計時", borderTop: true }
+                    ];
+
+                    vitalsEl.innerHTML = vitals.map(v => `
+                        <div class="${v.borderTop ? 'border-t border-[var(--border-subtle)] pt-3.5' : ''}">
+                            <div class="text-[11px] font-mono text-[var(--text-muted)] tracking-wider">${v.label}</div>
+                            <div class="text-2xl sm:text-3xl font-bold font-mono text-[var(--text-main)] mt-0.5" ${v.id ? `id="${v.id}"` : ''}>${v.value}</div>
+                            <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${v.sub}</div>
+                        </div>
+                    `).join('');
+                }
+
+                if (cmdEl) {
+                    const commands = [
+                        { id: "CMD_CONNECT", label: "> QUICK_CONNECT", desc: "連線與指令彈窗" },
+                        { id: "CMD_ARCHIVE", label: "> LATEST_PATCH", desc: "查看 #30 更新日誌" },
+                        { id: "CMD_COPY_IP", label: "> COPY_SERVER_IP", desc: SITE_CONFIG.serverIp },
+                        { id: "CMD_RESPACK", label: "> RESOURCE_PACK", desc: "下載 v308 資源包" },
+                        { id: "CMD_2027", label: "> SEASON_2027", desc: "2027 年度檔案庫" }
+                    ];
+
+                    cmdEl.innerHTML = commands.map(c => `
+                        <button type="button" data-dash-cmd="${c.id}"
+                            class="w-full text-left py-2.5 px-3.5 dash-cmd-btn rounded-xl font-mono text-xs sm:text-sm tracking-wide flex items-center justify-between gap-2 text-[var(--text-main)]">
+                            <span class="flex items-center gap-2 font-bold">
+                                <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full shadow-[0_0_8px_rgba(52,211,153,0.7)] shrink-0"></span>
+                                <span>${c.label}</span>
+                            </span>
+                            <span class="text-[10px] text-[var(--text-muted)] truncate">${c.desc}</span>
+                        </button>
+                    `).join('');
+
+                    cmdEl.querySelectorAll('[data-dash-cmd]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const action = btn.getAttribute('data-dash-cmd');
+                            if (action === 'CMD_CONNECT') openConnectModal();
+                            else if (action === 'CMD_ARCHIVE') window.location.href = `${SITE_CONFIG.archiveUrl}#${SITE_CONFIG.latestPatch.year}-${SITE_CONFIG.latestPatch.id}`;
+                            else if (action === 'CMD_COPY_IP') copyIP();
+                            else if (action === 'CMD_RESPACK') window.location.href = 'cards5.html';
+                            else if (action === 'CMD_2027') window.location.href = `${SITE_CONFIG.archiveUrl}#2027`;
+                        });
+                    });
+                }
+
+                updateSeasonCountdown();
+                setInterval(updateSeasonCountdown, 60000);
+            }
+
+            function updateSeasonCountdown() {
+                const targetTime = new Date(SITE_CONFIG.upcoming2027Target).getTime();
+                const diff = targetTime - Date.now();
+                const cdEl = $('#dashSeasonCountdown');
+                const milestoneEl = $('#dashboardMilestone');
+
+                if (diff <= 0) {
+                    if (cdEl) cdEl.textContent = "ACTIVE";
+                    if (milestoneEl) milestoneEl.textContent = "2027 SEASON LIVE";
+                    return;
+                }
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                if (cdEl) cdEl.textContent = `${days} 天 ${hours} 時`;
+            }
+
+            // 7. 渲染軟體與技術架構（含分類篩選與防破圖 Fallback）
+            function renderTechFilters() {
+                const container = $('#techCategoryFilters');
+                if (!container) return;
+
+                container.innerHTML = TECH_CATEGORIES.map(cat => `
+                    <button type="button" data-tech-cat="${cat.id}"
+                        class="tech-filter-pill px-3.5 py-1.5 rounded-full border text-xs font-mono font-bold transition-all ${activeTechCategory === cat.id ? 'active' : 'bg-white/[0.03] border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-main)]'}">
+                        ${cat.label}
+                    </button>
+                `).join('');
+
+                container.querySelectorAll('[data-tech-cat]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activeTechCategory = btn.getAttribute('data-tech-cat');
+                        renderTechFilters();
+                        renderTechStack();
+                    });
+                });
+            }
+
+            function renderTechStack() {
+                const grid = $('#techStackGrid');
+                if (!grid) return;
+
+                const isLight = body.classList.contains('light-theme');
+                const filtered = activeTechCategory === 'all'
+                    ? TECH_STACK
+                    : TECH_STACK.filter(item => item.category === activeTechCategory);
+
+                grid.innerHTML = filtered.map(item => {
+                    const invertClass = item.invertDark ? 'tech-invert-dark' : '';
+                    const inlineFilter = (item.invertDark && !isLight) ? 'style="filter: invert(1) brightness(1.15);"' : '';
+                    return `
+                        <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                           class="software-card rounded-2xl p-4 flex flex-col items-center justify-center gap-2.5 group">
+                            <div class="w-11 h-11 flex items-center justify-center">
+                                <img src="${item.img}" alt="${item.name}" loading="lazy"
+                                     class="w-10 h-10 object-contain rounded-lg transition-transform duration-300 ${invertClass}"
+                                     ${inlineFilter}
+                                     onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2306b6d4%22 stroke-width=%222%22><rect x=%223%22 y=%223%22 width=%2218%22 height=%2218%22 rx=%224%22/><path d=%22M9 9h6v6H9z%22/></svg>';" />
+                            </div>
+                            <span class="text-xs font-bold text-[var(--text-main)] text-center tracking-wide">${item.name}</span>
+                        </a>
+                    `;
+                }).join('');
+            }
+
+            // 8. 彈窗控制
+            function openConnectModal() {
+                const modal = $('#connectModal');
+                if (modal) modal.classList.add('open');
+            }
+            function closeConnectModal() {
+                const modal = $('#connectModal');
+                if (modal) modal.classList.remove('open');
+            }
+
+            // 9. Three.js 3D 太空地球儀（響應式 ResizeObserver + 安全初始化）
+            function initDashboardGlobe() {
+                const canvas = $('#dash-globe-canvas');
+                if (!canvas || typeof THREE === 'undefined') return;
+                const parent = canvas.parentElement;
+                if (!parent) return;
+
+                const w = Math.max(parent.clientWidth, 200);
+                const h = Math.max(parent.clientHeight, 200);
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 1000);
+                const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setSize(w, h);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+                const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+                sunLight.position.set(10, 8, 10);
+                scene.add(sunLight);
+
+                // 星空背景粒子
+                const starsGeo = new THREE.BufferGeometry();
+                const starsPos = new Float32Array(1200 * 3);
+                for (let i = 0; i < 3600; i += 3) {
+                    const r = 90 + Math.random() * 50;
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.random() * Math.PI;
+                    starsPos[i] = r * Math.sin(phi) * Math.cos(theta);
+                    starsPos[i + 1] = r * Math.sin(phi) * Math.sin(theta);
+                    starsPos[i + 2] = r * Math.cos(phi);
+                }
+                starsGeo.setAttribute('position', new THREE.BufferAttribute(starsPos, 3));
+                const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({ color: 0x22d3ee, size: 0.18, transparent: true, opacity: 0.65 }));
+                scene.add(stars);
+
+                const earthSystem = new THREE.Group();
+                scene.add(earthSystem);
+                earthSystem.rotation.x = 23.5 * Math.PI / 180;
+
+                const texLoader = new THREE.TextureLoader();
+                const earthMap = texLoader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
+                const earth = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.2, 48, 48),
+                    new THREE.MeshStandardMaterial({ map: earthMap, roughness: 0.65, metalness: 0.1 })
+                );
+                earthSystem.add(earth);
+
+                const cloudMap = texLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png');
+                const clouds = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.225, 48, 48),
+                    new THREE.MeshStandardMaterial({ map: cloudMap, transparent: true, depthWrite: false, opacity: 0.55 })
+                );
+                earthSystem.add(clouds);
+
+                // 賽博軌道環線
+                const ringGeo = new THREE.RingGeometry(1.68, 1.70, 64);
+                const ringMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide, transparent: true, opacity: 0.28 });
+                const orbitRing = new THREE.Mesh(ringGeo, ringMat);
+                orbitRing.rotation.x = Math.PI / 2.2;
+                earthSystem.add(orbitRing);
+
+                // 軌道巡航飛船
+                const ships = [];
+                for (let i = 0; i < 4; i++) {
+                    const color = i < 2 ? 0x22d3ee : 0xf59e0b;
+                    const group = new THREE.Group();
+                    const s = 0.28;
+                    group.add(new THREE.Mesh(new THREE.BoxGeometry(0.2 * s, 0.1 * s, 0.5 * s), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.6 })));
+                    group.add(new THREE.Mesh(new THREE.BoxGeometry(0.6 * s, 0.02 * s, 0.2 * s), new THREE.MeshStandardMaterial({ color })));
+                    group.userData = {
+                        speed: 0.015 + Math.random() * 0.01,
+                        offset: Math.random() * Math.PI * 2,
+                        radius: 1.85 + Math.random() * 0.6,
+                        yOffset: (Math.random() - 0.5) * 0.65
+                    };
+                    ships.push(group);
+                    earthSystem.add(group);
+                }
+
+                camera.position.set(0, 0.45, 4.35);
+                camera.lookAt(0, 0, 0);
+
+                let time = 0;
+                const animate = () => {
+                    requestAnimationFrame(animate);
+                    time += 0.01;
+                    earth.rotation.y += 0.0012;
+                    clouds.rotation.y += 0.0015;
+                    stars.rotation.y += 0.00015;
+
+                    ships.forEach(ship => {
+                        const sd = ship.userData;
+                        const angle = time * sd.speed * 4 + sd.offset;
+                        ship.position.x = Math.cos(angle) * sd.radius;
+                        ship.position.z = Math.sin(angle) * sd.radius;
+                        ship.position.y = Math.sin(time * 0.5 + sd.offset) * 0.65 + sd.yOffset;
+                        ship.lookAt(
+                            Math.cos(angle + 0.1) * sd.radius,
+                            Math.sin((time + 0.025) * 0.5 + sd.offset) * 0.65 + sd.yOffset,
+                            Math.sin(angle + 0.1) * sd.radius
+                        );
+                    });
+
+                    renderer.render(scene, camera);
+                };
+                animate();
+
+                const resizeObserver = new ResizeObserver(entries => {
+                    for (const entry of entries) {
+                        const { width, height } = entry.contentRect;
+                        if (width > 0 && height > 0) {
+                            camera.aspect = width / height;
+                            camera.updateProjectionMatrix();
+                            renderer.setSize(width, height, false);
+                        }
+                    }
+                });
+                resizeObserver.observe(parent);
+                globeSceneRef = { resizeObserver };
+            }
+
+            // 10. 滾動進場動畫與回到頂部按鈕
+            function initScrollEffects() {
+                const backToTopBtn = $('#backToTop');
+                const onScroll = () => {
+                    if (backToTopBtn) {
+                        backToTopBtn.classList.toggle('show', window.pageYOffset > 320);
+                    }
+                };
+                window.addEventListener('scroll', onScroll, { passive: true });
+                onScroll();
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
+
+                $$('.reveal').forEach(el => observer.observe(el));
+            }
+
+            // 總初始化入口
+            function initAll() {
+                renderNavbarSocials();
+                initTheme();
+                renderLatestPatchBanner();
+                renderResourceModules();
+                renderDashboard();
+                renderTechFilters();
+                renderTechStack();
+                initServerStatus();
+                initScrollEffects();
+
+                $('#brandLogoBtn')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+                $('#copyIpBtn')?.addEventListener('click', copyIP);
+                $('#openConnectModalBtn')?.addEventListener('click', openConnectModal);
+                $('#closeModalBtn')?.addEventListener('click', closeConnectModal);
+                $('#connectModal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'connectModal') closeConnectModal();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeConnectModal();
+                });
+
+                lucide.createIcons();
+                setTimeout(initDashboardGlobe, 120);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAll);
+            } else {
+                initAll();
+            }
+
+            window.copyIP = copyIP;
+            window.showToast = showToast;
+            window.openConnectModal = openConnectModal;
+            window.closeConnectModal = closeConnectModal;
+        })();
     </script>
 </body>
 </html>
-
-    <!-- 
-    ========================================================================
-    //  _   _  _   _  _   _           ____  _   _  ___                    //
-    // | | | || | | || \ | |  ____   / ___|| | | ||_ _|                   //
-    // | |_| || | | ||  \| | |____| | |    | |_| | | |                    //
-    //  \_ _/ | |_| || |\  |        | |___ |  _  | | |                    //   
-    //   |_|  \__ __/|_| \_|         \____||_| |_||___|                   //
-    //                                                                    //
-    // [系統架構 / System Architect]                                       //
-    // Author: 張耘齊 (YUN-CHI)                                            //
-    // Project: C08 Minecraft Server Official Website                     //
-    // Version:"Cyber Signature"                                          //
-    // Created: 2026-03-13~14                                             //           
-    // UpdateLog:                                                         //
-    // 3-14 1.0.0                                                         //
-    // 新增伺服器位連線網頁                                                 //
-    // 3-15 2.0.0                                                         //
-    // 修復地球磨皮等數學運算函數、新增資料庫網頁、修復複製按鈕、優化卡片樣式   //
-    // 3-16 3.0.0                                                         //
-    // 新增資源包檔案庫網頁                                                 //
-    // 6-25 4.0.0                                                         // 
-    // 更新伺服器檔案庫網頁                                                 // 
-    // 6-26 5.0.0                                                         // 
-    // 更新官網首頁                                                        // 
-    // 6-27 6.0.0                                                         // 
-    // 更新官網首頁、同步架設至Cloudfalre Pages                             //
-    // "Building the future block by block."                              //     
-    ========================================================================
-    -->
