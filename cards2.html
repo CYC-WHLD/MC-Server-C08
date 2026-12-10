@@ -2,683 +2,1432 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>伺服器連線入口 | 山岳礦工藝</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <!-- 字體與圖標庫 -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Share+Tech+Mono&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>伺服器連線入口 | 山岳礦工藝 C08</title>
+    <link rel="icon" type="image/png" href="https://cyc-whld.github.io/MC-Server-C08/8r.png">
+
+    <!-- Tailwind CSS V4 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- 全站統一字體系統：馬善政書法體 + Inter 無襯線 + JetBrains Mono 等寬體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+
+    <!-- Icons & Three.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/three@0.150.1/build/three.min.js"></script>
+
     <style>
+        /* ============================================================================
+         * 1. 全站統一視覺變數系統（與首頁 / 檔案庫完全同調，並支援雙色主題切換）
+         * ============================================================================ */
         :root {
-            --glass-bg: rgba(255, 255, 255, 0.03);
-            --glass-border: rgba(255, 255, 255, 0.08);
-            --glass-highlight: rgba(255, 255, 255, 0.18);
-            --java-color: #f59e0b;
-            --bedrock-color: #10b981;
+            --bg-dark: #050507;
+            --bg-panel: #07070a;
+            --cyber-primary: #06b6d4;
+            --cyber-bright: #22d3ee;
+            --cyber-glow: rgba(6, 182, 212, 0.4);
+            --cyber-active: rgba(6, 182, 212, 0.12);
+            --smooth-curve: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+            --text-main: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #64748b;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-highlight: rgba(255, 255, 255, 0.13);
+
+            --nav-bg: rgba(5, 5, 7, 0.78);
+            --nav-border: rgba(255, 255, 255, 0.1);
+            --social-bg: rgba(255, 255, 255, 0.035);
+            --social-border: rgba(255, 255, 255, 0.09);
+
+            --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.034) 0%, rgba(255, 255, 255, 0.014) 100%);
+            --subcard-bg: rgba(255, 255, 255, 0.025);
+            --code-bg: rgba(0, 0, 0, 0.36);
+
+            /* 平台語意強調色 */
+            --java-accent: #f59e0b;
+            --java-bright: #fbbf24;
+            --java-soft: rgba(245, 158, 11, 0.12);
+            --java-border: rgba(245, 158, 11, 0.32);
+
+            --bedrock-accent: #10b981;
+            --bedrock-bright: #34d399;
+            --bedrock-soft: rgba(16, 185, 129, 0.12);
+            --bedrock-border: rgba(16, 185, 129, 0.32);
         }
+
+        body.light-theme {
+            --bg-dark: #f4f6f9;
+            --bg-panel: #ffffff;
+            --cyber-primary: #0284c7;
+            --cyber-bright: #0369a1;
+            --cyber-glow: rgba(2, 132, 199, 0.25);
+            --cyber-active: rgba(2, 132, 199, 0.1);
+
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --border-highlight: rgba(15, 23, 42, 0.14);
+
+            --nav-bg: rgba(255, 255, 255, 0.88);
+            --nav-border: rgba(15, 23, 42, 0.1);
+            --social-bg: rgba(15, 23, 42, 0.04);
+            --social-border: rgba(15, 23, 42, 0.1);
+
+            --panel-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.88) 100%);
+            --subcard-bg: rgba(241, 245, 249, 0.8);
+            --code-bg: rgba(15, 23, 42, 0.05);
+
+            --java-accent: #d97706;
+            --java-bright: #b45309;
+            --bedrock-accent: #059669;
+            --bedrock-bright: #047857;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
 
         body {
-            background-color: #020617;
-            color: white;
-            font-family: 'Noto Sans TC', sans-serif;
-            overflow-x: hidden;
+            background-color: var(--bg-dark);
+            color: var(--text-body);
+            font-family: 'Inter', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
             margin: 0;
+            overflow-x: hidden;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(6, 182, 212, 0.06) 0%, transparent 42%),
+                radial-gradient(circle at 84% 58%, rgba(6, 182, 212, 0.045) 0%, transparent 46%);
+        }
+        body.light-theme {
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(2, 132, 199, 0.07) 0%, transparent 45%),
+                radial-gradient(circle at 84% 58%, rgba(2, 132, 199, 0.05) 0%, transparent 48%);
         }
 
-        .font-mono { font-family: "Share Tech Mono", monospace; }
-        .font-calligraphy { font-family: 'Ma Shan Zheng', cursive; }
+        .font-shan, .font-calligraphy { font-family: 'Ma Shan Zheng', cursive; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
 
-        /* 3D 背景 */
-        #starfield-canvas {
+        /* 精緻賽博捲軸 */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.01); }
+        ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.28); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(6, 182, 212, 0.55); }
+
+        /* 輕量級環境粒子畫布（低功耗 GPU 加速） */
+        #ambient-canvas {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
-            z-index: -1;
-        }
-
-        /* 進階液態玻璃卡片 (更強的毛玻璃 & 光澤) */
-        .glass-card {
-            background: linear-gradient(145deg, rgba(25, 30, 50, 0.35), rgba(10, 15, 30, 0.2));
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            border-left: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 28px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.08), inset 0 -1px 1px rgba(0,0,0,0.2);
-            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1), box-shadow 0.4s ease, border-color 0.3s;
-        }
-
-        .glass-card:hover {
-            transform: translateY(-6px);
-            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(255,255,255,0.12);
-            border-color: rgba(255, 255, 255, 0.25);
-        }
-
-        /* 液態玻璃按鈕 (進階版) */
-        .liquid-btn {
-            position: relative;
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            overflow: visible;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.05), 0 6px 16px rgba(0, 0, 0, 0.25);
-        }
-
-        .liquid-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.35);
-            box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.1), 0 12px 24px rgba(0, 0, 0, 0.35), 0 0 20px rgba(70, 130, 255, 0.2);
-        }
-
-        .liquid-btn:active {
-            transform: scale(0.97);
-        }
-
-        /* 行內複製 tooltip */
-        .copy-tooltip {
-            position: absolute;
-            top: -40px;
-            right: 0;
-            background: rgba(59, 130, 246, 0.85);
-            backdrop-filter: blur(4px);
-            color: white;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 6px 14px;
-            border-radius: 14px;
-            border: 1px solid rgba(255,255,255,0.25);
-            opacity: 0;
-            transform: translateY(15px) scale(0.9);
+            z-index: 0;
             pointer-events: none;
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            white-space: nowrap;
-            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);
-            z-index: 10;
+            opacity: 0.72;
+        }
+        body.light-theme #ambient-canvas { opacity: 0.28; }
+
+        /* ============================================================================
+         * 2. 頂部懸浮膠囊導覽列（與主頁 / 檔案庫完全一致）
+         * ============================================================================ */
+        .nav-container {
+            background: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--nav-border);
+            border-top-color: var(--border-highlight);
+            box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.55), 0 0 20px rgba(6, 182, 212, 0.06);
+            transition: all 0.35s var(--ease-out-expo);
+        }
+        body.light-theme .nav-container {
+            box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+        }
+        .nav-container:hover {
+            border-color: rgba(6, 182, 212, 0.38);
         }
 
-        .copy-tooltip::after {
+        .nav-back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--social-bg);
+            border: 1px solid var(--social-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            transition: all 0.3s var(--smooth-curve);
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            .nav-back-btn { width: 40px; height: 40px; }
+        }
+        .nav-back-btn:hover {
+            border-color: var(--cyber-primary);
+            color: var(--cyber-bright);
+            background: rgba(6, 182, 212, 0.12);
+            transform: translateX(-2px);
+        }
+
+        .nav-pill-link {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 9999px;
+            transition: all 0.25s var(--smooth-curve);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-pill-link:hover {
+            color: var(--cyber-bright);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .social-icon {
+            transition: all 0.3s var(--smooth-curve);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--social-bg);
+            border: 1px solid var(--social-border);
+            font-size: 0.92rem;
+            color: var(--text-main);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        @media (min-width: 768px) {
+            .social-icon { width: 38px; height: 38px; }
+        }
+        .social-icon:hover {
+            border-color: var(--cyber-primary);
+            color: var(--cyber-bright);
+            transform: scale(1.08);
+        }
+
+        /* ============================================================================
+         * 3. 玻璃擬態卡片 + 3D 滑鼠微傾互動（輕量 CSS Transform，不耗效能）
+         * ============================================================================ */
+        .cyber-panel {
+            position: relative;
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            border-radius: 1.5rem;
+            box-shadow: 0 16px 40px -14px rgba(0, 0, 0, 0.55);
+            transition: transform 0.3s var(--ease-out-expo), border-color 0.3s ease, box-shadow 0.35s ease;
+        }
+        body.light-theme .cyber-panel {
+            box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+        }
+        .cyber-panel:hover {
+            border-color: rgba(6, 182, 212, 0.35);
+            box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.65), 0 0 24px rgba(6, 182, 212, 0.1);
+        }
+
+        /* 左側發光指示條（同檔案庫 / 主頁） */
+        .cyber-accent-bar::before {
             content: '';
             position: absolute;
-            bottom: -5px;
-            right: 15px;
-            width: 10px;
-            height: 10px;
-            background: rgba(59, 130, 246, 0.85);
-            border-right: 1px solid rgba(255,255,255,0.25);
-            border-bottom: 1px solid rgba(255,255,255,0.25);
-            transform: rotate(45deg);
-        }
-
-        .copy-tooltip.show {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        /* 導航欄 */
-        .nav-container {
-            position: absolute;
-            top: 1.5rem;
             left: 0;
-            right: 0;
-            z-index: 1001;
-            padding: 0 1rem;
+            top: 20%;
+            height: 60%;
+            width: 3px;
+            background: var(--accent-bar-color, var(--cyber-primary));
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 14px var(--accent-bar-color, var(--cyber-primary));
+            opacity: 0.85;
+            transition: height 0.3s var(--smooth-curve), top 0.3s var(--smooth-curve);
         }
-        
-        .nav-glass {
-            background: rgba(10, 15, 25, 0.6);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-top: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 999px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        }
-
-        .footer-brand {
-            font-family: 'Ma Shan Zheng', cursive;
-            font-size: 26px;
-            margin-bottom: 0.5rem;
-            opacity: 0.4;
-            text-align: center;
-            color: white;
-        }
-        .footer-text {
-            font-family: "Share Tech Mono", monospace;
-            font-size: 13.5px;
-            line-height: 1.4;
-            letter-spacing: 0.1em;
-            color: #6b7280;
-            max-width: 800px;
-            margin: 0 auto;
-            text-transform: uppercase;
-            text-align: center;
-        }
-        .footer-legal {
-            margin-top: 0.4rem;
-            opacity: 0.8; 
-            font-size: 11px;
-            color: #4b5563; 
-            letter-spacing: 0.05em;
+        .cyber-accent-bar:hover::before {
+            top: 12%;
+            height: 76%;
         }
 
-        /* 漸層文字 */
-        .text-gradient-java {
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(135deg, #fcd34d, #f59e0b);
+        /* 憑證複製按鈕（一鍵複製 + 密碼遮罩顯示） */
+        .cred-row {
+            position: relative;
+            background: var(--subcard-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            border-radius: 1rem;
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.25s var(--smooth-curve);
+            cursor: pointer;
+            user-select: none;
         }
-        .text-gradient-bedrock {
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(135deg, #6ee7b7, #10b981);
+        .cred-row:hover {
+            border-color: var(--row-hover-border, rgba(6, 182, 212, 0.45));
+            background: rgba(6, 182, 212, 0.05);
+            transform: translateX(3px);
         }
-        .text-gradient-title {
-            background-clip: text;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-image: linear-gradient(to bottom, #ffffff, #60a5fa);
+        .cred-row:active { transform: scale(0.985); }
+
+        /* 平台篩選膠囊按鈕 */
+        .platform-tab {
+            padding: 8px 16px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            border: 1px solid var(--border-subtle);
+            background: var(--social-bg);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.28s var(--smooth-curve);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .platform-tab:hover {
+            color: var(--text-main);
+            border-color: rgba(6, 182, 212, 0.38);
+        }
+        .platform-tab.active {
+            background: rgba(6, 182, 212, 0.16);
+            border-color: rgba(6, 182, 212, 0.55);
+            color: var(--cyber-bright);
+            box-shadow: 0 0 18px rgba(6, 182, 212, 0.18);
         }
 
-        /* 滾動顯示動畫 */
+        /* ============================================================================
+         * 4. 互動式連線拓撲節點圖（CSS + SVG 動態封包流動）
+         * ============================================================================ */
+        .topo-node {
+            background: var(--subcard-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            border-radius: 1.15rem;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s var(--smooth-curve);
+            position: relative;
+        }
+        .topo-node:hover, .topo-node.active {
+            border-color: rgba(6, 182, 212, 0.55);
+            background: rgba(6, 182, 212, 0.08);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 26px -10px rgba(6, 182, 212, 0.25);
+        }
+        .topo-pulse-line {
+            height: 2px;
+            background: linear-gradient(90deg, rgba(6, 182, 212, 0.15), var(--cyber-bright), rgba(6, 182, 212, 0.15));
+            background-size: 200% 100%;
+            animation: packetFlow 2.4s linear infinite;
+        }
+        @keyframes packetFlow {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ============================================================================
+         * 5. 互動式故障排除 Accordion 手風琴 & 前置檢查清單
+         * ============================================================================ */
+        .faq-item {
+            background: var(--subcard-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            overflow: hidden;
+            transition: border-color 0.25s ease;
+        }
+        .faq-item.open {
+            border-color: rgba(6, 182, 212, 0.42);
+        }
+        .faq-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s var(--ease-out-expo), padding 0.3s ease;
+        }
+        .faq-item.open .faq-body {
+            max-height: 260px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 0.85rem;
+            background: var(--subcard-bg);
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            transition: all 0.25s var(--smooth-curve);
+            user-select: none;
+        }
+        .checklist-item:hover {
+            border-color: rgba(6, 182, 212, 0.4);
+        }
+        .checklist-item.checked {
+            background: rgba(16, 185, 129, 0.08);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        /* 滾動進場動畫 */
         .reveal {
             opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+            transform: translateY(18px);
+            transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
         }
         .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
 
-        /* 教學數字圈 */
-        .step-circle {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
+        /* 回到頂部 & Toast */
+        #backToTop {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            z-index: 90;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
-            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(6, 182, 212, 0.32);
+            color: var(--cyber-bright);
+            text-decoration: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(16px) scale(0.92);
+            transition: all 0.35s var(--smooth-curve);
+        }
+        #backToTop.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        #backToTop:hover {
+            transform: translateY(-4px) scale(1.06);
+            box-shadow: 0 0 24px var(--cyber-glow);
         }
 
-        /* 自適應微調 */
-        @media (max-width: 640px) {
-            .glass-card { border-radius: 24px; }
-            .liquid-btn { border-radius: 18px; }
+        .toast-message {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(24px);
+            background: rgba(7, 7, 12, 0.96);
+            border: 1px solid rgba(6, 182, 212, 0.45);
+            border-left: 4px solid var(--cyber-primary);
+            color: #f8fafc;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+            transition: all 0.35s var(--smooth-curve);
+            opacity: 0;
+            z-index: 250;
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+        body.light-theme .toast-message {
+            background: rgba(255, 255, 255, 0.98);
+            color: #0f172a;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.15);
+        }
+        .toast-message.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* 頁尾（與主頁 / 檔案庫完全一致） */
+        .footer-module {
+            padding: 3.5rem 1rem 2.75rem 1rem;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            position: relative;
+            z-index: 10;
+        }
+        .footer-brand {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 26px;
+            margin-bottom: 0.75rem;
+            opacity: 0.45;
+            letter-spacing: 3px;
+        }
+        body.light-theme .footer-brand { opacity: 0.8; }
+        .footer-text {
+            font-size: 12px;
+            line-height: 1.8;
+            letter-spacing: 0.1em;
+            max-width: 800px;
+            margin: 0 auto;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .footer-legal {
+            margin-top: 1rem;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            opacity: 0.75;
         }
     </style>
 </head>
 <body>
+    <!-- 低功耗 Three.js 粒子深空背景（自動在離屏與捲動時優化幀率） -->
+    <canvas id="ambient-canvas" aria-hidden="true"></canvas>
 
-    <canvas id="starfield-canvas"></canvas>
+    <!-- ============================================================================
+         1. 頂部懸浮膠囊導覽列（與首頁 / 檔案庫視覺同調）
+         ============================================================================ -->
+    <nav class="fixed top-3 md:top-5 left-0 right-0 z-50 px-3 sm:px-6" id="top">
+        <div class="max-w-6xl mx-auto nav-container py-2 md:py-2.5 px-3.5 sm:px-6 rounded-full flex justify-between items-center gap-2">
+            <!-- 左側：返回首頁 + 書法品牌標題 -->
+            <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                <a href="index.html" class="nav-back-btn" title="返回網站首頁" aria-label="返回網站首頁">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </a>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-shan text-xl sm:text-2xl md:text-3xl tracking-wider whitespace-nowrap text-[var(--text-main)]">
+                        <span class="text-[var(--cyber-bright)]">連線入口</span>
+                    </span>
+                    <span class="hidden lg:inline-block px-2 py-0.5 text-[10px] font-mono font-bold rounded-md bg-cyan-500/10 border border-cyan-500/25 text-cyan-400 tracking-widest">
+                        NET_GATEWAY
+                    </span>
+                </div>
+            </div>
 
-    <!-- 導航欄 (返回首頁) -->
-    <nav class="nav-container">
-        <div class="container mx-auto py-3 px-6 nav-glass flex justify-between items-center">
-            <a href="index.html" class="text-white hover:text-blue-400 transition-colors w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20">
-                <i class="fa-solid fa-arrow-left"></i>
-            </a>
-            <div class="font-calligraphy text-xl text-white md:text-2xl tracking-widest">
-                伺服器<span class="text-blue-400 ml-1">連線入口</span>
+            <!-- 中間：快速錨點導航（依序：連線憑證 -> 安裝教學 -> 互動檢核 -> 疑難排解 -> 硬體與拓撲） -->
+            <div class="hidden md:flex items-center gap-1">
+                <a href="#credentials-section" class="nav-pill-link">連線憑證</a>
+                <a href="#guide-section" class="nav-pill-link">安裝教學</a>
+                <a href="#checklist-section" class="nav-pill-link">自我檢核</a>
+                <a href="#troubleshoot-section" class="nav-pill-link">疑難排解</a>
+                <a href="#infra-section" class="nav-pill-link">硬體與拓撲</a>
+                <a href="cards1.html" class="nav-pill-link text-[var(--cyber-bright)]">檔案庫</a>
             </div>
-            <div class="font-mono text-[10px] text-blue-400 hidden md:block px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20">
-                SYSTEM_STATUS: <span class="animate-pulse text-green-400">ONLINE</span>
-            </div>
-            <div class="font-mono text-[10px] text-blue-400 md:hidden flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/10">
-                <i class="fa-solid fa-signal animate-pulse text-green-400"></i>
+
+            <!-- 右側：即時專線狀態 + 深淺主題切換 -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 font-mono text-[11px] font-bold text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>VPN_ONLINE · 6ms</span>
+                </div>
+                <button id="themeToggle" class="social-icon" title="切換深色 / 淺色模式" aria-label="切換主題">
+                    <i class="fa-solid fa-sun"></i>
+                </button>
             </div>
         </div>
     </nav>
 
-    <main class="relative z-10 pt-32 pb-20 px-4 md:px-8 max-w-7xl mx-auto flex flex-col gap-20">
-        
-        <!-- 頂部標題 -->
-        <header class="text-center mt-10">
-            <h1 class="text-4xl md:text-6xl font-black text-gradient-title mb-4 tracking-tight">
+    <!-- ============================================================================
+         2. 主內容工作區（結構化資料驅動）
+         ============================================================================ -->
+    <main class="relative z-10 pt-28 md:pt-34 pb-16 px-4 sm:px-6 max-w-6xl mx-auto flex flex-col gap-12 md:gap-16">
+
+        <!-- 頂部 Hero 標題與平台篩選器 -->
+        <header class="text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[var(--cyber-bright)] font-mono text-xs tracking-[0.22em] mb-4 uppercase">
+                <i data-lucide="radio" class="w-3.5 h-3.5 animate-pulse"></i>
+                <span>FABRIC 26.2 · RESOURCE PACK v308 · CROSSPLAY</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-black text-[var(--text-main)] tracking-tight mb-3">
                 Server Connection
             </h1>
-            <p class="text-blue-400 font-mono text-xs md:text-sm tracking-[0.3em] uppercase opacity-80">
-                Choose your platform to connect
+            <p class="text-[var(--text-muted)] text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
+                選擇您的遊玩裝置平台，複製帳密與伺服器 IP。
             </p>
+
+            <!-- 互動式平台檢視切換器（全部 / 僅看 Java 電腦版 / 僅看 Bedrock 手機版） -->
+            <div class="flex flex-wrap justify-center gap-2" id="platformFilterBar">
+                <button type="button" data-platform="all" class="platform-tab active">
+                    <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                    <span>全部平台 (ALL)</span>
+                </button>
+                <button type="button" data-platform="java" class="platform-tab">
+                    <i data-lucide="monitor" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>電腦版 JAVA</span>
+                </button>
+                <button type="button" data-platform="bedrock" class="platform-tab">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>手機版 BEDROCK</span>
+                </button>
+            </div>
         </header>
 
-        <!-- 區塊1：連線資訊 (電腦版 & 手機版) -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 reveal">
-            
-            <!-- 電腦版 (Java) 卡片 -->
-            <div class="glass-card p-6 md:p-8 relative overflow-hidden group">
-                <div class="absolute -top-20 -right-20 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl pointer-events-none transition-all group-hover:bg-amber-500/30"></div>
-                
-                <div class="flex items-center gap-4 mb-8">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center backdrop-blur-md">
-                        <i class="fa-brands fa-java text-2xl text-amber-400"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-bold text-gradient-java tracking-wide">電腦版 (Java)</h2>
-                        <p class="text-sm text-gray-400 font-mono mt-1 tracking-wider">RADMIN VPN CONNECTION</p>  <!-- 調大為 text-sm -->
-                    </div>
+        <!-- ========================================================================
+             區塊 1：雙平台連線憑證卡片（點擊一鍵複製 + 密碼隱藏/顯示切換）
+             ======================================================================== -->
+        <section id="credentials-section" class="reveal">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8" id="platformCardsGrid"></div>
+        </section>
+
+        <!-- ========================================================================
+             區塊 2：線安裝教學（Java & Bedrock）
+             ======================================================================== -->
+        <section id="guide-section" class="reveal space-y-6">
+            <div class="text-center">
+                <div class="text-[var(--cyber-bright)] font-mono text-[10px] sm:text-xs tracking-[0.35em] uppercase mb-1.5 opacity-75">
+                    STEP_BY_STEP_PROTOCOL
                 </div>
-
-                <div class="space-y-4">
-                    <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('javaUser', this, '帳號')">
-                        <div class="copy-tooltip">帳號已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div>
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">Radmin 帳號</p>   <!-- 10px -> text-xs -->
-                            <p class="font-mono text-amber-100 text-xl" id="javaUser">308MC_server</p>   <!-- text-lg -> text-xl -->
-                        </div>
-                        <i class="fa-regular fa-copy text-amber-500/60 group-hover:text-amber-400 transition-colors"></i>
-                    </div>
-
-                    <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('javaPass', this, '密碼')">
-                        <div class="copy-tooltip">密碼已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div>
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">Radmin 密碼</p>
-                            <p class="font-mono text-amber-100 text-xl" id="javaPass">000000</p>
-                        </div>
-                        <i class="fa-regular fa-copy text-amber-500/60 transition-colors"></i>
-                    </div>
-
-                    <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('javaIp', this, 'IP位址')">
-                        <div class="copy-tooltip">IP已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div>
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">伺服器 IP </p>
-                            <p class="font-mono text-amber-300 text-xl" id="javaIp">26.77.136.232</p>
-                        </div>
-                        <i class="fa-regular fa-copy text-amber-500/60 transition-colors"></i>
-                    </div>
-                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-[var(--text-main)] tracking-tight">分步驟連線安裝教學</h2>
             </div>
 
-            <!-- 手機版 (Bedrock) 卡片 -->
-            <div class="glass-card p-6 md:p-8 relative overflow-hidden group">
-                <div class="absolute -bottom-20 -right-20 w-40 h-40 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none transition-all group-hover:bg-emerald-500/30"></div>
-                
-                <div class="flex items-center gap-4 mb-8">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center backdrop-blur-md">
-                        <i class="fa-solid fa-mobile-screen-button text-xl text-emerald-400"></i>
+            <!-- 雙平台教學步驟卡片 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8" id="guideCardsGrid"></div>
+        </section>
+
+        <!-- ========================================================================
+             區塊 3：進服前互動檢查清單（自我檢核）
+             ======================================================================== -->
+        <section id="checklist-section" class="reveal">
+            <div class="cyber-panel p-5 sm:p-6 md:p-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="flex items-center gap-2 font-mono text-xs font-bold text-[var(--cyber-bright)]">
+                        <i data-lucide="check-square" class="w-4 h-4"></i>
+                        <span>PRE-FLIGHT CHECKLIST · 進服前檢查清單</span>
                     </div>
-                    <div>
-                        <h2 class="text-2xl font-bold text-gradient-bedrock tracking-wide">手機版 (Bedrock)</h2>
-                        <p class="text-sm text-gray-400 font-mono mt-1 tracking-wider">TAILSCALE VPN CONNECTION</p>  <!-- text-sm -->
+                    <span class="font-mono text-xs text-[var(--text-muted)]" id="checklistProgress">完成進度: 0 / 4</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="preFlightChecklist"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================================
+             區塊 4：互動式連線疑難排解（手風琴展開 + 常用指令速查）
+             ======================================================================== -->
+        <section id="troubleshoot-section" class="reveal">
+            <div class="cyber-panel p-5 sm:p-7 md:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-500/12 border border-red-500/30 flex items-center justify-center text-red-400">
+                            <i data-lucide="life-buoy" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-mono text-red-400 tracking-widest uppercase">DIAGNOSTICS &amp; COMMANDS</div>
+                            <h2 class="text-xl sm:text-2xl font-black text-[var(--text-main)]">無法連線？常見問題排除與指令速查</h2>
+                        </div>
                     </div>
+                    <span class="text-xs font-mono text-[var(--text-muted)]">點擊項目展開排查步驟</span>
                 </div>
 
-                <div class="space-y-4">
-                    <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('bedrockUser', this, 'Gmail')">
-                        <div class="copy-tooltip">Gmail已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div class="overflow-hidden">
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">專用 Gmail (登入Tailscale)</p>  <!-- text-xs -->
-                            <p class="font-mono text-emerald-100 text-base md:text-lg truncate" id="bedrockUser">minecraftc08server@gmail.com</p>
-                        </div>
-                        <i class="fa-regular fa-copy text-emerald-500/60 transition-colors shrink-0 ml-2"></i>
-                    </div>
+                <!-- 手風琴排查列表 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="troubleshootGrid"></div>
 
-                    <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('bedrockPass', this, '密碼')">
-                        <div class="copy-tooltip">密碼已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div>
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">Gmail 密碼</p>
-                            <p class="font-mono text-emerald-100 text-xl" id="bedrockPass">mcserver08260124</p>
-                        </div>
-                        <i class="fa-regular fa-copy text-emerald-500/60 transition-colors"></i>
-                    </div>
+                <!-- 重要掉線重連提示條 -->
+                <div class="mt-5 p-3.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/25 flex items-start sm:items-center gap-3 text-xs sm:text-sm text-[var(--text-body)]">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+                    <span>
+                        <strong class="text-amber-300">連線小技巧：</strong>若已成功進入遊戲但中途掉線，請在 VPN 軟體內執行<strong class="text-[var(--text-main)]">「斷線後重新連線」</strong>（無需完全關閉程式），即可重新取得虛擬內網路由。
+                    </span>
+                </div>
 
-                    <!-- 修復：埠號 -->
-                   
-
-                    
-                        <div class="liquid-btn p-4 flex justify-between items-center" onclick="copyText('bedrockIp', this, 'IP位址')">
-                        <div class="copy-tooltip">IP已複製 <i class="fa-solid fa-check ml-1"></i></div>
-                        <div>
-                            <p class="text-xs text-gray-400 uppercase font-mono tracking-wider mb-1">伺服器 IP </p>
-                            <p class="font-mono text-green-300 text-xl" id="bedrockIp">100.109.154.123</p>
-                        </div>
-                        <i class="fa-regular fa-copy text-emerald-500/60 transition-colors"></i>
+                <!-- 進服常用指令一鍵複製列 -->
+                <div class="mt-6 pt-5 border-t border-[var(--border-subtle)]">
+                    <div class="text-xs font-mono text-[var(--cyber-bright)] font-bold mb-3 flex items-center gap-2">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                        <span>QUICK IN-GAME COMMANDS · 點擊直接複製遊戲指令</span>
                     </div>
-                    <p class="text-16px] text-gray-500 mt-2 ml-2"><i class="fa-solid fa-circle-info mr-1"></i>基岩版埠號預設19132，通常無需更改。</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="quickCommandsGrid"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 區塊2：連線教學 (中間) -->
-        <section class="reveal">
-            <div class="text-center mb-10">
-                <h2 class="text-3xl font-bold text-white tracking-widest mb-2">CONNECTION GUIDE</h2>
-                <div class="w-16 h-1 bg-blue-500 mx-auto rounded-full opacity-50"></div>
-                <p class="text-gray-400 mt-4 text-sm">請依照您的裝置選擇對應連線方式</p>
+        <!-- ========================================================================
+             區塊 5：伺服器硬體規格與互動式後端託管架構拓撲
+             ======================================================================== -->
+        <section id="infra-section" class="reveal space-y-6 md:space-y-8">
+            <!-- 伺服器效能與硬體規格（三欄卡片） -->
+            <div class="cyber-panel p-5 sm:p-7 md:p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/12 border border-cyan-500/30 flex items-center justify-center text-[var(--cyber-bright)]">
+                        <i data-lucide="cpu" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-mono text-[var(--cyber-bright)] tracking-widest uppercase">HARDWARE_BENCHMARK</div>
+                        <h2 class="text-xl sm:text-2xl font-black text-[var(--text-main)]">伺服器效能與實體硬體規格</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6" id="hardwareCardsGrid"></div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Java 教學 -->
-                <div class="glass-card p-6 md:p-8">
-                    <h3 class="text-xl font-bold text-amber-400 mb-6 flex items-center gap-2">
-                        <i class="fa-solid fa-desktop"></i> 電腦版連線步驟
-                    </h3>
-                    <div class="space-y-5">
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-amber-500/20 text-amber-400 border border-amber-500/30">1</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">下載並安裝 Radmin VPN</h4>
-                                <p class="text-sm text-gray-400">前往官方網站下載 Radmin VPN 並完成安裝。</p>
-                            </div>
+            <!-- 互動式後端託管架構拓撲（點擊節點查看詳情） -->
+            <div class="cyber-panel p-5 sm:p-7 md:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/35 flex items-center justify-center text-indigo-400">
+                            <i data-lucide="network" class="w-5 h-5"></i>
                         </div>
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-amber-500/20 text-amber-400 border border-amber-500/30">2</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">加入現有網路</h4>
-                                <p class="text-sm text-gray-400">開啟軟體，點選「網路」>「加入網路」，輸入上方的<span class="text-amber-200 mx-1">Radmin 帳號與密碼</span>。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-amber-500/20 text-amber-400 border border-amber-500/30">3</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">進入遊戲新增伺服器</h4>
-                                <p class="text-sm text-gray-400">確認 VPN 連線亮綠燈，開啟 Minecraft Java 版，將<span class="text-green-300 mx-1">伺服器 IP</span>貼入位址欄位即可連線。</p>
-                            </div>
+                        <div>
+                            <div class="text-[10px] font-mono text-indigo-400 tracking-widest uppercase">HOSTING_TOPOLOGY · INTERACTIVE</div>
+                            <h2 class="text-xl sm:text-2xl font-black text-[var(--text-main)]">後端託管架構拓撲</h2>
                         </div>
                     </div>
+                    <span class="text-xs font-mono text-[var(--text-muted)]">點擊架構節點檢視技術細節</span>
                 </div>
 
-                <!-- Bedrock 教學 -->
-                <div class="glass-card p-6 md:p-8">
-                    <h3 class="text-xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
-                        <i class="fa-solid fa-mobile-screen"></i> 手機版連線步驟
-                    </h3>
-                    <div class="space-y-5">
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">1</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">下載 Tailscale VPN</h4>
-                                <p class="text-sm text-gray-400">App Store / Google Play 搜尋「Tailscale」。</p>
+                <!-- 互動節點流向圖 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4" id="topologyNodesGrid"></div>
+                <div class="topo-pulse-line rounded-full mb-5 opacity-75"></div>
+
+                <!-- 節點詳情檢視框 + 團隊維護資訊 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                    <div class="lg:col-span-2 p-4 sm:p-5 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--border-subtle)] flex flex-col justify-center" id="topologyDetailBox">
+                        <div class="text-xs font-mono text-[var(--cyber-bright)] font-bold mb-1" id="topoDetailTitle">點擊上方任一架構節點</div>
+                        <p class="text-sm text-[var(--text-body)] leading-relaxed" id="topoDetailDesc">
+                            可檢視「實體隔離層 → Proxmox VE 虛擬化 → 安全閘道 → 雙線路備援」的完整運作細節。
+                        </p>
+                    </div>
+
+                    <div class="p-4 sm:p-5 rounded-2xl bg-indigo-500/[0.06] border border-indigo-500/25 flex flex-col justify-between">
+                        <div>
+                            <div class="text-[11px] font-mono text-indigo-300 font-bold mb-2 flex items-center gap-1.5">
+                                <i data-lucide="server" class="w-3.5 h-3.5"></i>
+                                <span>HOSTING HIGHLIGHTS</span>
                             </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">2</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">使用專用 Gmail 登入</h4>
-                                <p class="text-sm text-gray-400">開啟 App，使用 Google 登入並輸入上方的<span class="text-emerald-200 mx-1">專用 Gmail 與密碼</span>。</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-4">
-                            <div class="step-circle bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">3</div>
-                            <div>
-                                <h4 class="text-white font-medium mb-1">新增伺服器</h4>
-                                <p class="text-sm text-gray-400">Minecraft「遊玩」>「伺服器」>「新增伺服器」，輸入<span class="text-green-300 mx-1">IP</span>及<span class="text-emerald-200 mx-1">埠號(19132)</span>。</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 新增：連線疑難排解 (連不上去的除錯教學) -->
-            <div class="mt-8 glass-card p-6 md:p-8">
-                <h3 class="text-xl font-bold text-red-400 mb-5 flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation"></i> 無法連線？常見問題排除
-                </h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-gray-300">
-                    <div class="flex gap-3">
-                        <i class="fa-solid fa-wifi text-red-300 mt-1"></i>
-                        <div><span class="text-white font-medium">VPN 未連線：</span>Radmin 需顯示綠色勾，Tailscale 狀態為 Connected。</div>
-                    </div>
-                    <div class="flex gap-3">
-                        <i class="fa-solid fa-shield-halved text-red-300 mt-1"></i>
-                        <div><span class="text-white font-medium">防火牆阻擋：</span>嘗試暫時關閉防火牆或允許 Minecraft / VPN 通過。</div>
-                    </div>
-                    <div class="flex gap-3">
-                        <i class="fa-solid fa-rotate-right text-red-300 mt-1"></i>
-                        <div><span class="text-white font-medium">版本不符：</span>確認遊戲版本是否為伺服器支援版本 (Java 1.21.11 / Bedrock 1.21.11)。</div>
-                    </div>
-                    <div class="flex gap-3">
-                        <i class="fa-solid fa-clock text-red-300 mt-1"></i>
-                        <div><span class="text-white font-medium">逾時/重啟：</span>伺服器三天或不定時備份重啟，可能短暫離線，稍後再試。</div>
-                    </div>
-                </div>
-                <p class="text-base text-gray-400 mt-4 border-t border-white/10 pt-3"><i class="fa-regular fa-lightbulb mr-1"></i> 如果已連線然後掉線，請重啟VPN (並不是關掉VPN，是斷線重連)</p>
-            </div>
-        </section>
-
-        <!-- 區塊3：伺服器優勢 & 後端託管架構 (底部) -->
-        <section class="reveal space-y-8">
-            <!-- 原有優勢卡片 (稍作強化) -->
-            <div class="glass-card p-6 md:p-10">
-                <div class="flex items-center gap-4 mb-8">
-                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center border border-blue-500/40">
-                        <i class="fa-solid fa-microchip text-blue-400"></i>
-                    </div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-white">
-                        伺服器效能與優勢
-                    </h2>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div class="p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                        <i class="fa-solid fa-rocket text-3xl text-purple-400 mb-4 block"></i>
-                        <h4 class="text-lg font-bold text-purple-300 mb-2">極致效能優化</h4>
-                        <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
-                            <li>預生成半徑 <span class="text-white font-mono">出生點半徑5000</span> 格，跑圖不卡頓</li>
-                            <li>安裝優化、預加載、跨平台模組 </li>
-                            <li>平均運算延遲僅 <span class="text-green-400 font-mono">6ms</span></li>
-                            <li class="mt-2 pt-2 border-t border-white/10 text-purple-200 font-bold">166 TPS 超低延遲！</li>
-                        </ul>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                        <i class="fa-solid fa-server text-3xl text-blue-400 mb-4 block"></i>
-                        <h4 class="text-lg font-bold text-blue-300 mb-2">私人實體主機</h4>
-                        <p class="text-xs text-gray-400 font-mono mb-2">DEDICATED_SERVER</p>
-                        <ul class="text-sm text-blue-200 font-mono space-y-1 bg-black/30 p-3 rounded-xl border border-black/50">
-                            <li>CPU: Intel i5-10500</li>
-                            <li>RAM: 40GB (32GB 專用)</li>
-                            <li>100GB 預撥 SSD 儲存空間</li>
-                        </ul>
-                    </div>
-
-                    <div class="p-5 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
-                        <i class="fa-solid fa-network-wired text-3xl text-emerald-400 mb-4 block"></i>
-                        <h4 class="text-lg font-bold text-emerald-300 mb-2">資料防護</h4>
-                        <ul class="text-sm text-gray-300 space-y-3">
-                            <li><i class="fa-solid fa-database text-emerald-400 mr-1"></i>NVMe 極速讀寫</li>
-                            <li><i class="fa-solid fa-clock-rotate-left text-emerald-400 mr-1"></i>平均每72小時異地備份</li>
-                            <li><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>私人局域網防止流量攻擊</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 新增：後端託管架構講解 -->
-            <div class="glass-card p-6 md:p-10">
-                <div class="flex items-center gap-4 mb-6">
-                    <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center border border-indigo-500/40">
-                        <i class="fa-solid fa-sitemap text-indigo-400"></i>
-                    </div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-white">
-                        後端託管架構拓撲
-                    </h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-                    <div class="space-y-4">
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-cube text-indigo-300 mt-1"></i>
-                            <div><span class="text-indigo-200 font-medium">實體隔離層：</span>伺服器運行於獨立實體主機，無鄰居干擾問題，保證運算資源獨享。</div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-cloud text-indigo-300 mt-1"></i>
-                            <div><span class="text-indigo-200 font-medium">虛擬化中繼：</span>透過 Proxmox VE 虛擬化，建立專屬 Minecraft 容器，快照備份即時恢復。</div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-shield text-indigo-300 mt-1"></i>
-                            <div><span class="text-indigo-200 font-medium">安全閘道：</span>前置 Nginx 反向代理 + Fail2Ban，過濾異常流量，僅允許 VPN 白名單連入。</div>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <i class="fa-solid fa-diagram-project text-indigo-300 mt-1"></i>
-                            <div><span class="text-indigo-200 font-medium">雙線路備援：</span>中華電信/SEEDNet 雙線路，並啟用 BGP 路由優化，降低跨海延遲。</div>
-                        </div>
-                    </div>
-                    <div class="bg-white/5 rounded-2xl border border-white/10 p-5 flex flex-col items-center justify-center">
-                        <i class="fa-solid fa-chart-line text-4xl text-indigo-400 mb-3"></i>
-                        <!-- 內層容器設為 text-center，讓標題可以置中 -->
-                        <div class="text-center">
-                            <!-- 標題置中，與圖示中心對齊 -->
-                            <h4 class="text-indigo-200 font-bold text-xl mb-2">伺服器採用</h4>
-                            <!-- 列表項強制左對齊，不繼承父層的置中 -->
-                            <ul class="text-sm text-gray-300 leading-relaxed list-disc list-inside space-y-1 text-left">
-                                <li>實體主機放我家(對！</li>
-                                <li>御用免費勞工</li>
-                                <li>24小時不停服</li>
-                                <li>吃蘋果</li>
+                            <ul class="text-xs sm:text-sm text-[var(--text-body)] space-y-1.5">
+                                <li>● 獨立實體主機自建託管</li>
+                                <li>● 24 小時全天候自動化監控與運行</li>
+                                <li>● 隔兩周自動備份地圖存檔</li>
+                                <li>● 每天三次重啟確保記憶體性能</li>
                             </ul>
                         </div>
+                        <div class="mt-3 pt-2.5 border-t border-white/10 text-[11px] font-mono text-[var(--text-muted)]">
+                            維護團隊：YUNCHI &amp; Itsuki_Iridium
+                        </div>
                     </div>
                 </div>
-                <p class="text-xs text-gray-400 mt-6 border-t border-white/10 pt-3"><i class="fa-regular fa-note-sticky mr-1"></i> 伺服器軟硬體由勞工 YUNCHI跟 Itsuki_Iridium 共同維護</p>
+            </div>
         </section>
 
     </main>
 
-    <!-- 頁尾 -->
-    <footer class="py-12 border-t border-white/10 bg-[#02040a] relative z-10">
-        <div class="container mx-auto px-4">
-            <div class="footer-brand">
-                山岳<span class="text-blue-400">礦工藝</span>
-            </div>
-            <div class="footer-text">
-                Copyright © 2026 山岳礦工藝團隊. All rights reserved.<br>
-                Website developed by Inperial Storm. Server functions by Itsuki_Iridium.
-                <div class="footer-legal">
-                    NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.
-                </div>
-            </div>
+    <!-- ============================================================================
+         3. 頁尾版權宣告（與首頁 / 檔案庫完全同調）
+         ============================================================================ -->
+    <footer class="footer-module">
+        <div class="footer-brand">山岳<span class="text-[var(--cyber-bright)]">礦工藝</span></div>
+        <div class="footer-text font-mono">
+            Copyright © 2026-2027 山岳礦工藝團隊. All rights reserved.<br>
+            Website developed by Inperial Storm. Server functions by Itsuki_Iridium.
+            <div class="footer-legal">NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG.</div>
         </div>
     </footer>
 
+    <!-- 回到頂部按鈕 -->
+    <a href="#top" id="backToTop" aria-label="返回頂部">
+        <i class="fa-solid fa-chevron-up text-sm"></i>
+        <span class="text-[8px] font-mono font-bold tracking-widest">TOP</span>
+    </a>
+
+    <!-- 系統通知 Toast -->
+    <div id="toast" class="toast-message"></div>
+
     <script>
-        // --- Three.js 背景 (蟲洞調小，更容易看全貌) ---
-        let scene, camera, renderer, stars, wormhole;
-        let mouseX = 0, mouseY = 0;
-        
-        function initSpace() {
-            scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000); // 視角稍微調整
-            camera.position.z = 6; // 拉遠一點點，容納更小蟲洞
+        /* ============================================================================
+         * 1. 結構化連線資料庫（CONNECTION_DATA）
+         *    未來若更換 VPN 帳號、密碼、IP、版本號或教學步驟，只需修改此區即可全站自動同步！
+         * ============================================================================ */
+        const CONNECTION_DATA = {
+            meta: {
+                coreVersion: "Fabric 26.2",
+                resourcePack: "v308",
+                defaultBedrockPort: "19132"
+            },
 
-            renderer = new THREE.WebGLRenderer({
-                canvas: document.getElementById('starfield-canvas'),
-                antialias: false, 
-                alpha: true
-            });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            platforms: [
+                {
+                    id: "java",
+                    title: "電腦版 (Java Edition)",
+                    subtitle: "RADMIN VPN CONNECTION",
+                    icon: "monitor",
+                    accentColor: "#f59e0b",
+                    badgeText: "PC / MAC",
+                    credentials: [
+                        { id: "javaUser", label: "Radmin 網路名稱", value: "308MC_server", secret: false },
+                        { id: "javaPass", label: "Radmin 網路密碼", value: "000000", secret: true },
+                        { id: "javaIp", label: "伺服器連線 IP", value: "26.77.136.232", secret: false, highlight: true }
+                    ],
+                    footnote: "支援 Minecraft Java 26.2 核心，建議同步安裝專屬 v308 資源包。",
+                    downloadUrl: "https://www.radmin-vpn.com/",
+                    downloadLabel: "前往下載 Radmin VPN",
+                    steps: [
+                        { title: "下載並安裝 Radmin VPN", desc: "前往官方網站下載 Radmin VPN 客戶端並完成安裝。" },
+                        { title: "加入專屬虛擬網路", desc: "開啟軟體後點選「網路」>「加入網路」，輸入上方的 Radmin 網路名稱與密碼。" },
+                        { title: "啟動遊戲並輸入 IP", desc: "確認 VPN 列表顯示綠燈連線後，開啟 Minecraft Java 26.2，將伺服器 IP 貼入位址即可加入。" }
+                    ]
+                },
+                {
+                    id: "bedrock",
+                    title: "手機版 (Bedrock Edition)",
+                    subtitle: "TAILSCALE VPN CONNECTION",
+                    icon: "smartphone",
+                    accentColor: "#10b981",
+                    badgeText: "IOS / ANDROID",
+                    credentials: [
+                        { id: "bedrockUser", label: "專用 Gmail (登入 Tailscale)", value: "minecraftc08server@gmail.com", secret: false },
+                        { id: "bedrockPass", label: "Gmail 登入密碼", value: "mcserver08260124", secret: true },
+                        { id: "bedrockIp", label: "伺服器連線 IP (埠號 19132)", value: "100.109.154.123", secret: false, highlight: true }
+                    ],
+                    footnote: "基岩版連接埠預設為 19132，通常無需手動更改；支援通用菜單傳送互動。",
+                    downloadUrl: "https://tailscale.com/download",
+                    downloadLabel: "前往下載 Tailscale",
+                    steps: [
+                        { title: "下載 Tailscale App", desc: "於 App Store 或 Google Play 搜尋並安裝「Tailscale」。" },
+                        { title: "使用專用 Gmail 登入", desc: "開啟 App 選擇「Sign in with Google」，輸入上方專用 Gmail 帳號與密碼並開啟 VPN 開關。" },
+                        { title: "新增跨平台伺服器", desc: "開啟 Minecraft「遊玩」>「伺服器」>「新增伺服器」，填入伺服器 IP 與埠號 19132 即可連線。" }
+                    ]
+                }
+            ],
 
-            const isMobile = window.innerWidth < 768;
+            checklist: [
+                { id: "chk-vpn", text: "已開啟對應 VPN（Radmin 綠燈 / Tailscale Connected）" },
+                { id: "chk-ver", text: "遊戲版本已切換至支援版本（核心 Fabric 26.2）" },
+                { id: "chk-pack", text: "已下載並啟用最新專屬資源包 (入服自動下載)" },
+                { id: "chk-ip", text: "已核對伺服器 IP 與連接埠（預設基岩版 19132、Java 版 25565）" }
+            ],
 
-            // 星星 (數量微調)
-            const starCount = isMobile ? 1200 : 3000;
-            const starGeometry = new THREE.BufferGeometry();
-            const starPositions = new Float32Array(starCount * 3);
-            for (let i = 0; i < starCount; i++) {
-                starPositions[i * 3] = (Math.random() - 0.5) * 30;
-                starPositions[i * 3 + 1] = (Math.random() - 0.5) * 30;
-                starPositions[i * 3 + 2] = (Math.random() - 0.5) * 30;
-            }
-            starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-            stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.01, transparent: true, opacity: 0.4 }));
-            scene.add(stars);
+            troubleshooting: [
+                {
+                    icon: "wifi-off",
+                    title: "VPN 顯示未連線或無法加入網路",
+                    detail: "請確認 Radmin VPN 網路名稱大小寫完全一致且狀態為綠色勾號；手機端 Tailscale 需確認左上角開關已切至 Active 並允許系統建立 VPN 設定檔。"
+                },
+                {
+                    icon: "shield-alert",
+                    title: "Windows 防火牆或防毒軟體阻擋",
+                    detail: "首次連線時 Windows 防火牆可能會攔截虛擬區網封包，請允許「javaw.exe」與「Radmin VPN」通過專用及公用網路，或暫時關閉第三方防毒防火牆測試。"
+                },
+                {
+                    icon: "git-branch",
+                    title: "顯示「過時的客戶端 / 伺服器」版本不符",
+                    detail: "本服已升級至 Fabric 26.2 核心（跨平台互通），請確認您的啟動器未選錯舊版設定檔，基岩版請更新至最新正式版本。"
+                },
+                {
+                    icon: "clock",
+                    title: "連線逾時（Timed Out）或伺服器維護中",
+                    detail: "主機每 72 小時會進行自動化異地快照備份並短暫重啟（約 1～2 分鐘），若遇連線逾時請稍候片刻再重新整理列表。"
+                }
+            ],
 
-            // 蟲洞變小 (半徑從3.5 -> 2.2，管徑從1.2 -> 0.7)
-            const wormholeParticleCount = isMobile ? 3000 : 8000;
-            const wormholeGeo = new THREE.TorusGeometry(2.2, 0.7, 40, 100);
-            const wormholePos = wormholeGeo.attributes.position.array;
-            const wormholeFinalPositions = new Float32Array(wormholeParticleCount * 3);
-            for (let i = 0; i < wormholeParticleCount; i++) {
-                const idx = Math.floor(Math.random() * (wormholePos.length / 3));
-                wormholeFinalPositions[i * 3] = wormholePos[idx * 3] + (Math.random() - 0.5) * 0.08;
-                wormholeFinalPositions[i * 3 + 1] = wormholePos[idx * 3 + 1] + (Math.random() - 0.5) * 0.08;
-                wormholeFinalPositions[i * 3 + 2] = wormholePos[idx * 3 + 2] + (Math.random() - 0.5) * 0.08;
-            }
-            const wormholeBufferGeo = new THREE.BufferGeometry();
-            wormholeBufferGeo.setAttribute('position', new THREE.BufferAttribute(wormholeFinalPositions, 3));
-            wormhole = new THREE.Points(wormholeBufferGeo, new THREE.PointsMaterial({ color: 0x3b82f6, size: 0.01, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending }));
-            wormhole.rotation.x = Math.PI / 1.8;
-            scene.add(wormhole);
+            quickCommands: [
+                { cmd: "/tpa <玩家名稱>", desc: "發送傳送請求（基岩版可用通用菜單回應）" },
+                { cmd: "/tpaccept", desc: "接受其他玩家發送的傳送請求" },
+                { cmd: "按 G 鍵 / 通用菜單", desc: "開啟組隊系統與快捷功能介面" },
+                { cmd: "蹲下 + 點擊傳送石碑", desc: "擁有者開啟石碑網域與權限設定" }
+            ],
 
-            animate();
-        }
+            hardwareCards: [
+                {
+                    icon: "zap",
+                    accentClass: "text-cyan-400",
+                    title: "極致效能優化",
+                    subtitle: "LOW LATENCY ENGINE",
+                    items: [
+                        "出生點半徑 5000 格預生成",
+                        "搭載多執行緒優化與跨平台互通模組",
+                        "平均 Tick 運算延遲僅 6ms"
+                    ]
+                },
+                {
+                    icon: "server",
+                    accentClass: "text-blue-400",
+                    title: "私人獨立實體主機",
+                    subtitle: "DEDICATED HOST",
+                    specs: [
+                        "CPU: Intel Core i5-10500",
+                        "RAM: 40GB DDR4（32GB 伺服器專用）",
+                        "SSD: 100GB 高速預撥專屬空間",
+                        "NAS: 1TB 固態硬碟儲存空間"
+                    ]
+                },
+                {
+                    icon: "shield-check",
+                    accentClass: "text-emerald-400",
+                    title: "資料安全與防護",
+                    subtitle: "DATA PROTECTION",
+                    items: [
+                        "NVMe 高速固態硬碟讀寫架構",
+                        "32GB 伺服器專用記憶體",
+                        "兩周自動備份地圖存檔",
+                        "純私人虛擬區網隔離"
+                    ]
+                }
+            ],
 
-        function animate() {
-            requestAnimationFrame(animate);
-            stars.rotation.y += 0.0002;
-            wormhole.rotation.z += 0.002;
-            wormhole.rotation.y += 0.001; // 增加動態
-            const time = Date.now() * 0.001;
-            wormhole.scale.set(1 + Math.sin(time) * 0.05, 1 + Math.sin(time) * 0.05, 1 + Math.sin(time) * 0.05);
-            
-            camera.position.x += (mouseX * 2.0 - camera.position.x) * 0.04;
-            camera.position.y += (-mouseY * 2.0 - camera.position.y) * 0.04;
-            camera.lookAt(scene.position);
-            
-            renderer.render(scene, camera);
-        }
-
-        const updatePointer = (x, y) => {
-            mouseX = (x - window.innerWidth / 2) / window.innerWidth;
-            mouseY = (y - window.innerHeight / 2) / window.innerHeight;
+            topologyNodes: [
+                {
+                    step: "LAYER 01",
+                    icon: "cpu",
+                    title: "實體隔離層",
+                    brief: "獨立實體主機硬體獨享",
+                    detail: "伺服器運行於獨立實體主機，不與外部租戶共享資源，無「鄰居效應」造成的 CPU 搶佔與 I/O 抖動。"
+                },
+                {
+                    step: "LAYER 02",
+                    icon: "layers",
+                    title: "虛擬化中繼層",
+                    brief: "Proxmox VE 專屬容器",
+                    detail: "透過 Proxmox VE 企業級虛擬化平台建立獨立 Minecraft 運作環境，支援不停機排程快照，發生異常時可於數分鐘內無損回滾。"
+                },
+                {
+                    step: "LAYER 03",
+                    icon: "shield",
+                    title: "安全閘道層",
+                    brief: "VPN 白名單與流量過濾",
+                    detail: "前置反向代理與 Fail2Ban 入侵防禦機制，對外關閉預設遊戲連接埠，僅允許通過 Radmin VPN 與 Tailscale 驗證的虛擬區網封包連入。"
+                },
+                {
+                    step: "LAYER 04",
+                    icon: "route",
+                    title: "雙線路備援層",
+                    brief: "中華電信 / SEEDNet 雙路由",
+                    detail: "採用中華電信與 SEEDNet 雙線骨幹接入並啟用路由優化，確保台灣北中南及跨裝置玩家皆能享有穩定低延遲的連線品質。"
+                }
+            ]
         };
-        window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
-        window.addEventListener('touchmove', (e) => { if (e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
 
-        // --- 複製文字功能 (保留) ---
-        function copyText(elementId, btnElement, label) {
-            const text = document.getElementById(elementId).innerText;
-            const el = document.createElement('textarea');
-            el.value = text;
-            document.body.appendChild(el);
-            el.select();
-            document.execCommand('copy');
-            document.body.removeChild(el);
+        /* ============================================================================
+         * 2. 互動引擎與頁面渲染邏輯
+         * ============================================================================ */
+        (function() {
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+            const body = document.body;
 
-            const tooltip = btnElement.querySelector('.copy-tooltip');
-            if(tooltip) {
-                if(tooltip.timeoutId) clearTimeout(tooltip.timeoutId);
-                tooltip.classList.add('show');
-                tooltip.timeoutId = setTimeout(() => {
-                    tooltip.classList.remove('show');
-                }, 1500);
+            let activePlatform = 'all';
+            const revealedSecrets = new Set();
+            const checkedItems = new Set();
+
+            function showToast(msg) {
+                const el = $('#toast');
+                if (!el) return;
+                el.textContent = `>> ${msg}`;
+                el.classList.add('show');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
             }
-        }
 
-        // --- 滾動顯示動畫 ---
-        function reveal() {
-            const reveals = document.querySelectorAll(".reveal");
-            const triggerBottom = window.innerHeight * 0.9;
-            reveals.forEach(el => {
-                const elementTop = el.getBoundingClientRect().top;
-                if (elementTop < triggerBottom) el.classList.add("active");
-            });
-        }
-        window.addEventListener("scroll", reveal, { passive: true });
-        
-        window.onload = () => { 
-            initSpace(); 
-            setTimeout(reveal, 100); 
-        };
+            function copyToClipboard(text, label) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast(`已複製${label}：${text}`))
+                        .catch(() => fallbackCopy(text, label));
+                } else {
+                    fallbackCopy(text, label);
+                }
+            }
+
+            function fallbackCopy(text, label) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(`已複製${label}：${text}`);
+            }
+
+            // 1. 深淺主題切換（與主頁 / 檔案庫共用 localStorage('theme')）
+            function initTheme() {
+                const btn = $('#themeToggle');
+                const icon = btn?.querySelector('i');
+                const apply = (isLight) => {
+                    body.classList.toggle('light-theme', isLight);
+                    if (icon) {
+                        icon.classList.toggle('fa-sun', !isLight);
+                        icon.classList.toggle('fa-moon', isLight);
+                    }
+                };
+                apply(localStorage.getItem('theme') === 'light');
+                btn?.addEventListener('click', () => {
+                    const nextLight = !body.classList.contains('light-theme');
+                    localStorage.setItem('theme', nextLight ? 'light' : 'dark');
+                    apply(nextLight);
+                });
+            }
+
+            // 2. 渲染平台連線憑證卡片（含密碼遮罩切換與一鍵複製）
+            function renderPlatformCards() {
+                const grid = $('#platformCardsGrid');
+                if (!grid) return;
+
+                const list = activePlatform === 'all'
+                    ? CONNECTION_DATA.platforms
+                    : CONNECTION_DATA.platforms.filter(p => p.id === activePlatform);
+
+                grid.className = list.length === 1
+                    ? "grid grid-cols-1 max-w-2xl mx-auto gap-6"
+                    : "grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8";
+
+                grid.innerHTML = list.map(plat => {
+                    const isJava = plat.id === 'java';
+                    const iconBg = isJava ? 'bg-amber-500/12 border-amber-500/30 text-amber-400' : 'bg-emerald-500/12 border-emerald-500/30 text-emerald-400';
+                    const titleColor = isJava ? 'text-amber-400' : 'text-emerald-400';
+                    const badgeStyle = isJava ? 'bg-amber-500/10 border-amber-500/25 text-amber-300' : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300';
+                    const hoverBorder = isJava ? 'rgba(245, 158, 11, 0.45)' : 'rgba(16, 185, 129, 0.45)';
+
+                    const rowsHtml = plat.credentials.map(cred => {
+                        const isSecret = cred.secret;
+                        const isShown = revealedSecrets.has(cred.id);
+                        const displayVal = (isSecret && !isShown) ? '••••••••••••' : cred.value;
+                        const valClass = cred.highlight
+                            ? (isJava ? 'text-amber-300 font-bold' : 'text-emerald-300 font-bold')
+                            : 'text-[var(--text-main)]';
+
+                        const eyeBtn = isSecret ? `
+                            <button type="button" data-toggle-secret="${cred.id}"
+                                class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors"
+                                title="${isShown ? '隱藏密碼' : '顯示密碼'}" aria-label="切換密碼顯示">
+                                <i data-lucide="${isShown ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                            </button>
+                        ` : '';
+
+                        return `
+                            <div class="cred-row group" style="--row-hover-border: ${hoverBorder}"
+                                 data-copy-val="${cred.value}" data-copy-label="${cred.label}">
+                                <div class="min-w-0">
+                                    <div class="text-[11px] font-mono text-[var(--text-muted)] tracking-wider uppercase mb-0.5">${cred.label}</div>
+                                    <div class="font-mono text-base sm:text-lg ${valClass} truncate">${displayVal}</div>
+                                </div>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${eyeBtn}
+                                    <span class="p-2 rounded-lg bg-white/5 group-hover:bg-cyan-500/15 text-[var(--text-muted)] group-hover:text-[var(--cyber-bright)] transition-colors" title="點擊複製">
+                                        <i data-lucide="copy" class="w-4 h-4"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="cyber-panel cyber-accent-bar p-6 sm:p-7 tilt-card" style="--accent-bar-color: ${plat.accentColor}">
+                            <div class="flex items-start justify-between gap-3 mb-6">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-12 h-12 rounded-2xl border ${iconBg} flex items-center justify-center shrink-0">
+                                        <i data-lucide="${plat.icon}" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h2 class="text-xl sm:text-2xl font-black ${titleColor} tracking-tight">${plat.title}</h2>
+                                        <div class="text-xs font-mono text-[var(--text-muted)] tracking-wider mt-0.5">${plat.subtitle}</div>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-md border font-mono text-[10px] font-bold tracking-wider ${badgeStyle} shrink-0">
+                                    ${plat.badgeText}
+                                </span>
+                            </div>
+
+                            <div class="space-y-3">
+                                ${rowsHtml}
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p class="text-xs text-[var(--text-muted)] leading-relaxed">${plat.footnote}</p>
+                                <a href="${plat.downloadUrl}" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-cyan-500/15 border border-[var(--border-highlight)] hover:border-cyan-500/40 text-xs font-mono font-bold text-[var(--cyber-bright)] transition-all shrink-0">
+                                    <span>${plat.downloadLabel}</span>
+                                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // 綁定複製與密碼顯示切換事件
+                grid.querySelectorAll('[data-toggle-secret]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const id = btn.getAttribute('data-toggle-secret');
+                        if (revealedSecrets.has(id)) revealedSecrets.delete(id);
+                        else revealedSecrets.add(id);
+                        renderPlatformCards();
+                        lucide.createIcons();
+                    });
+                });
+
+                grid.querySelectorAll('.cred-row').forEach(row => {
+                    row.addEventListener('click', () => {
+                        copyToClipboard(row.getAttribute('data-copy-val'), row.getAttribute('data-copy-label'));
+                    });
+                });
+
+                bindTiltEffect();
+            }
+
+            // 3. 渲染雙平台連線教學卡片
+            function renderGuideCards() {
+                const grid = $('#guideCardsGrid');
+                if (!grid) return;
+
+                const list = activePlatform === 'all'
+                    ? CONNECTION_DATA.platforms
+                    : CONNECTION_DATA.platforms.filter(p => p.id === activePlatform);
+
+                grid.className = list.length === 1
+                    ? "grid grid-cols-1 max-w-2xl mx-auto gap-6"
+                    : "grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8";
+
+                grid.innerHTML = list.map(plat => {
+                    const isJava = plat.id === 'java';
+                    const titleColor = isJava ? 'text-amber-400' : 'text-emerald-400';
+                    const stepBadge = isJava
+                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+
+                    const stepsHtml = plat.steps.map((st, idx) => `
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-7 h-7 rounded-full border ${stepBadge} font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                0${idx + 1}
+                            </div>
+                            <div>
+                                <h4 class="text-sm sm:text-base font-bold text-[var(--text-main)] mb-1">${st.title}</h4>
+                                <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">${st.desc}</p>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    return `
+                        <div class="cyber-panel p-6 sm:p-7">
+                            <h3 class="text-lg sm:text-xl font-black ${titleColor} mb-5 flex items-center gap-2.5">
+                                <i data-lucide="${plat.icon}" class="w-5 h-5"></i>
+                                <span>${plat.title} 連線三步驟</span>
+                            </h3>
+                            <div class="space-y-4">
+                                ${stepsHtml}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 4. 渲染進服前互動檢查清單
+            function renderChecklist() {
+                const container = $('#preFlightChecklist');
+                const progressEl = $('#checklistProgress');
+                if (!container) return;
+
+                container.innerHTML = CONNECTION_DATA.checklist.map(item => {
+                    const isChecked = checkedItems.has(item.id);
+                    return `
+                        <div class="checklist-item ${isChecked ? 'checked' : ''}" data-chk-id="${item.id}">
+                            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isChecked ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/20 bg-black/20'}">
+                                ${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                            </div>
+                            <span class="text-xs sm:text-sm ${isChecked ? 'text-emerald-300 line-through opacity-85' : 'text-[var(--text-body)]'}">${item.text}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                if (progressEl) {
+                    const count = checkedItems.size;
+                    const total = CONNECTION_DATA.checklist.length;
+                    progressEl.textContent = count === total
+                        ? `完成進度: ${count} / ${total}（已準備就緒，可立即進服！）`
+                        : `完成進度: ${count} / ${total}`;
+                    progressEl.className = count === total
+                        ? 'font-mono text-xs font-bold text-emerald-400'
+                        : 'font-mono text-xs text-[var(--text-muted)]';
+                }
+
+                container.querySelectorAll('[data-chk-id]').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const id = el.getAttribute('data-chk-id');
+                        if (checkedItems.has(id)) checkedItems.delete(id);
+                        else {
+                            checkedItems.add(id);
+                            if (checkedItems.size === CONNECTION_DATA.checklist.length) {
+                                showToast('所有前置項目已確認完成，歡迎加入山岳礦工藝！');
+                            }
+                        }
+                        renderChecklist();
+                        lucide.createIcons();
+                    });
+                });
+            }
+
+            // 5. 渲染疑難排解手風琴 & 遊戲內指令速查
+            function renderTroubleshootingAndCommands() {
+                const faqGrid = $('#troubleshootGrid');
+                if (faqGrid) {
+                    faqGrid.innerHTML = CONNECTION_DATA.troubleshooting.map((item, idx) => `
+                        <div class="faq-item ${idx === 0 ? 'open' : ''}">
+                            <button type="button" class="w-full p-4 text-left flex items-center justify-between gap-3 cursor-pointer faq-trigger">
+                                <span class="flex items-center gap-2.5 text-sm font-bold text-[var(--text-main)]">
+                                    <i data-lucide="${item.icon}" class="w-4 h-4 text-red-400 shrink-0"></i>
+                                    <span>${item.title}</span>
+                                </span>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-[var(--text-muted)] transition-transform duration-300 shrink-0 ${idx === 0 ? 'rotate-180' : ''}"></i>
+                            </button>
+                            <div class="faq-body px-4 ${idx === 0 ? 'pb-4' : ''}">
+                                <p class="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed border-t border-[var(--border-subtle)] pt-3">
+                                    ${item.detail}
+                                </p>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    faqGrid.querySelectorAll('.faq-trigger').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const parent = btn.closest('.faq-item');
+                            const bodyEl = parent.querySelector('.faq-body');
+                            const chevron = btn.querySelector('[data-lucide="chevron-down"]');
+                            const willOpen = !parent.classList.contains('open');
+                            parent.classList.toggle('open', willOpen);
+                            bodyEl.classList.toggle('pb-4', willOpen);
+                            if (chevron) chevron.classList.toggle('rotate-180', willOpen);
+                        });
+                    });
+                }
+
+                const cmdGrid = $('#quickCommandsGrid');
+                if (cmdGrid) {
+                    cmdGrid.innerHTML = CONNECTION_DATA.quickCommands.map(c => `
+                        <div class="p-3 rounded-xl bg-[var(--subcard-bg)] border border-[var(--border-subtle)] hover:border-cyan-500/45 transition-all cursor-pointer group"
+                             data-cmd-copy="${c.cmd}">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <code class="font-mono text-xs font-bold text-[var(--cyber-bright)]">${c.cmd}</code>
+                                <i data-lucide="copy" class="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--cyber-bright)]"></i>
+                            </div>
+                            <div class="text-[11px] text-[var(--text-muted)] leading-snug">${c.desc}</div>
+                        </div>
+                    `).join('');
+
+                    cmdGrid.querySelectorAll('[data-cmd-copy]').forEach(card => {
+                        card.addEventListener('click', () => {
+                            const cmd = card.getAttribute('data-cmd-copy');
+                            copyToClipboard(cmd, '指令');
+                        });
+                    });
+                }
+            }
+
+            // 6. 渲染硬體規格與互動式架構拓撲
+            function renderHardwareAndTopology() {
+                const hwGrid = $('#hardwareCardsGrid');
+                if (hwGrid) {
+                    hwGrid.innerHTML = CONNECTION_DATA.hardwareCards.map(card => {
+                        const contentHtml = card.specs
+                            ? `<ul class="font-mono text-xs sm:text-sm text-cyan-200 bg-[var(--code-bg)] p-3.5 rounded-xl border border-white/5 space-y-1.5">
+                                 ${card.specs.map(s => `<li>${s}</li>`).join('')}
+                               </ul>`
+                            : `<ul class="text-xs sm:text-sm text-[var(--text-body)] space-y-2">
+                                 ${card.items.map(it => `<li class="flex items-start gap-2"><span class="text-[var(--cyber-bright)]">●</span><span>${it}</span></li>`).join('')}
+                               </ul>`;
+
+                        return `
+                            <div class="p-5 rounded-2xl bg-[var(--subcard-bg)] border border-[var(--border-subtle)] hover:border-cyan-500/35 transition-all">
+                                <div class="flex items-center justify-between mb-3">
+                                    <i data-lucide="${card.icon}" class="w-6 h-6 ${card.accentClass}"></i>
+                                    <span class="text-[10px] font-mono text-[var(--text-muted)] tracking-widest">${card.subtitle}</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-bold text-[var(--text-main)] mb-3">${card.title}</h3>
+                                ${contentHtml}
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                const topoGrid = $('#topologyNodesGrid');
+                if (topoGrid) {
+                    topoGrid.innerHTML = CONNECTION_DATA.topologyNodes.map((node, idx) => `
+                        <div class="topo-node ${idx === 0 ? 'active' : ''}" data-topo-idx="${idx}">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-mono font-bold text-[var(--cyber-bright)] tracking-widest">${node.step}</span>
+                                <i data-lucide="${node.icon}" class="w-4 h-4 text-[var(--cyber-bright)]"></i>
+                            </div>
+                            <div class="text-sm sm:text-base font-bold text-[var(--text-main)] mb-1">${node.title}</div>
+                            <div class="text-xs text-[var(--text-muted)]">${node.brief}</div>
+                        </div>
+                    `).join('');
+
+                    const selectNode = (idx) => {
+                        const node = CONNECTION_DATA.topologyNodes[idx];
+                        if (!node) return;
+                        topoGrid.querySelectorAll('.topo-node').forEach((el, i) => el.classList.toggle('active', i === idx));
+                        $('#topoDetailTitle').textContent = `${node.step} · ${node.title}`;
+                        $('#topoDetailDesc').textContent = node.detail;
+                    };
+
+                    selectNode(0);
+
+                    topoGrid.querySelectorAll('.topo-node').forEach(el => {
+                        el.addEventListener('click', () => {
+                            selectNode(Number(el.getAttribute('data-topo-idx')));
+                        });
+                    });
+                }
+            }
+
+            // 7. 桌面端輕量 3D 卡片微傾互動（純 CSS perspective，零效能負擔）
+            function bindTiltEffect() {
+                if (window.matchMedia('(pointer: coarse)').matches) return;
+                $$('.tilt-card').forEach(card => {
+                    card.addEventListener('mousemove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width - 0.5;
+                        const y = (e.clientY - rect.top) / rect.height - 0.5;
+                        card.style.transform = `perspective(1000px) rotateX(${(-y * 4).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-3px)`;
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = '';
+                    });
+                });
+            }
+
+            // 8. 低功耗 Three.js 3D 賽博數據環與星塵背景（大幅降低粒子數 + 離屏自動暫停）
+            function initAmbientSpace() {
+                const canvas = $('#ambient-canvas');
+                if (!canvas || typeof THREE === 'undefined') return;
+
+                const isMobile = window.innerWidth < 768;
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+                camera.position.z = 7;
+
+                const renderer = new THREE.WebGLRenderer({
+                    canvas,
+                    alpha: true,
+                    antialias: false,
+                    powerPreference: 'low-power'
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+                // 精簡星塵粒子（手機 450 顆 / 桌面 1100 顆，極低 GPU 負載）
+                const starCount = isMobile ? 450 : 1100;
+                const starGeo = new THREE.BufferGeometry();
+                const starPos = new Float32Array(starCount * 3);
+                for (let i = 0; i < starCount * 3; i++) {
+                    starPos[i] = (Math.random() - 0.5) * 24;
+                }
+                starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+                const stars = new THREE.Points(
+                    starGeo,
+                    new THREE.PointsMaterial({ color: 0x22d3ee, size: 0.035, transparent: true, opacity: 0.45 })
+                );
+                scene.add(stars);
+
+                // 立體賽博線框環（替代高耗能 8000 粒子蟲洞，兼顧 3D 景深與極致省電）
+                const torusGroup = new THREE.Group();
+                const mainRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(2.4, 0.55, 16, 48),
+                    new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.12 })
+                );
+                const outerRing = new THREE.Mesh(
+                    new THREE.RingGeometry(3.2, 3.23, 64),
+                    new THREE.MeshBasicMaterial({ color: 0x22d3ee, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
+                );
+                torusGroup.add(mainRing, outerRing);
+                torusGroup.rotation.x = Math.PI / 2.4;
+                torusGroup.position.y = 0.4;
+                scene.add(torusGroup);
+
+                let mouseX = 0, mouseY = 0;
+                let animId = null;
+
+                window.addEventListener('mousemove', (e) => {
+                    mouseX = (e.clientX / window.innerWidth - 0.5) * 0.8;
+                    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.8;
+                }, { passive: true });
+
+                const animate = () => {
+                    animId = requestAnimationFrame(animate);
+                    stars.rotation.y += 0.0003;
+                    torusGroup.rotation.z += 0.0018;
+                    camera.position.x += (mouseX - camera.position.x) * 0.03;
+                    camera.position.y += (-mouseY - camera.position.y) * 0.03;
+                    camera.lookAt(0, 0, 0);
+                    renderer.render(scene, camera);
+                };
+
+                // 分頁切換到背景時自動暫停渲染，節省電池與效能
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        if (animId) cancelAnimationFrame(animId);
+                        animId = null;
+                    } else if (!animId) {
+                        animate();
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                }, { passive: true });
+
+                animate();
+            }
+
+            // 9. 平台切換器與滾動進場動畫
+            function initPlatformFilter() {
+                const bar = $('#platformFilterBar');
+                if (!bar) return;
+                bar.querySelectorAll('[data-platform]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        activePlatform = btn.getAttribute('data-platform');
+                        bar.querySelectorAll('[data-platform]').forEach(b => {
+                            b.classList.toggle('active', b.getAttribute('data-platform') === activePlatform);
+                        });
+                        renderPlatformCards();
+                        renderGuideCards();
+                        lucide.createIcons();
+                    });
+                });
+            }
+
+            function initScrollEffects() {
+                const backBtn = $('#backToTop');
+                window.addEventListener('scroll', () => {
+                    if (backBtn) backBtn.classList.toggle('show', window.pageYOffset > 300);
+                }, { passive: true });
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) entry.target.classList.add('active');
+                    });
+                }, { threshold: 0.08 });
+
+                $$('.reveal').forEach(el => observer.observe(el));
+            }
+
+            function initAll() {
+                initTheme();
+                initPlatformFilter();
+                renderPlatformCards();
+                renderChecklist();
+                renderGuideCards();
+                renderTroubleshootingAndCommands();
+                renderHardwareAndTopology();
+                initScrollEffects();
+                lucide.createIcons();
+                setTimeout(initAmbientSpace, 80);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initAll);
+            } else {
+                initAll();
+            }
+        })();
     </script>
 </body>
 </html>
