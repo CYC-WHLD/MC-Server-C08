@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://discord.gg/T8QnZSWAg9"><img src="https://img.shields.io/badge/Discord-Join_Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"/></a>
-  <a href="https://cyc-whld.github.io/mcserverc08/"><img src="https://img.shields.io/badge/Official_Website-Visit-00D6B9?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Website"/></a>
+  <a href="https://mc-server-c08.pages.dev/"><img src="https://img.shields.io/badge/Official_Website-Visit-00D6B9?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Website"/></a>
 </p>
 
 <p align="center">
