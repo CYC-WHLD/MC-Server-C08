@@ -485,6 +485,75 @@
         body.light-theme .dash-main-container {
             box-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.1);
         }
+
+        /* 統一三欄同層 Grid 骨架，避免縮放時互相遮擋 */
+        .dash-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+            align-items: stretch;
+            isolation: isolate; /* 建立獨立堆疊環境，三塊面板都在同一層 */
+        }
+
+        @media (min-width: 1024px) {
+            .dash-grid {
+            grid-template-columns: minmax(200px, 1.0fr) minmax(0, 1.4fr) minmax(200px, 1.05fr);
+            gap: 1.5rem;
+            }
+        }
+
+        .dash-panel {
+            background: var(--dash-panel-bg);
+            border: 1px solid var(--border-subtle);
+            border-top-color: var(--border-highlight);
+            transition: all 0.3s var(--ease-out-expo);
+            color: var(--text-main);
+            position: relative;
+            z-index: 1;          /* 三欄統一 z-index */
+            min-width: 0;        /* 防止內容撐破 Grid 欄寬 */
+            overflow: hidden;    /* 嚴格裁切在各自區塊內 */
+        }
+
+        .dash-panel:hover {
+            border-color: rgba(6, 182, 212, 0.42);
+            box-shadow: 0 10px 28px -10px rgba(6, 182, 212, 0.16);
+        }
+
+        /* 中央地球區塊：與左右兩欄完全同層、各自獨立區塊 */
+        .globe-column {
+            position: relative;
+            z-index: 1;          /* 原本是 10，改回 1 與左右兩欄同層 */
+            min-width: 0;
+            overflow: hidden;    /* 防止地球光暈或飛船軌道蓋到旁邊面板 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 260px;
+        }
+
+        .globe-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1 / 1; /* 永遠保持正圓等比縮放 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 全版星空背景層：填滿整個 dash-main-container（位於三欄下方） */
+        #dash-stars-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+
+
         .dash-panel {
             background: var(--dash-panel-bg);
             border: 1px solid var(--border-subtle);
@@ -493,10 +562,42 @@
             color: var(--text-main);
             position: relative;
             z-index: 1;
+            min-width: 0;
+            overflow: hidden;
         }
+
         .dash-panel:hover {
             border-color: rgba(6, 182, 212, 0.42);
             box-shadow: 0 10px 28px -10px rgba(6, 182, 212, 0.16);
+        }
+
+        /* 中央地球區塊：同層但無邊框、透明融入全版星空 */
+        .globe-column {
+            position: relative;
+            z-index: 1;
+            min-width: 0;
+            min-height: 260px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .globe-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #dash-globe-canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
         }
 
         .dash-cmd-btn {
@@ -516,42 +617,6 @@
         }
         .dash-cmd-btn:active {
             transform: scale(0.98);
-        }
-
-        /* 響應式 3D 地球容器：徹底解決手機窄螢幕寫死 300px 溢位問題 */
-        .globe-column {
-            position: relative;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 230px;
-        }
-        .globe-wrapper {
-            position: relative;
-            width: min(240px, 68vw);
-            height: min(240px, 68vw);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        @media (min-width: 768px) {
-            .globe-wrapper {
-                width: 100%;
-                height: 270px;
-                max-width: 280px;
-            }
-        }
-        @media (min-width: 1024px) {
-            .globe-wrapper {
-                height: 310px;
-                max-width: 320px;
-            }
-        }
-        #dash-globe-canvas {
-            display: block;
-            width: 100% !important;
-            height: 100% !important;
         }
 
         /* ============================================================================
@@ -889,13 +954,16 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" id="resourceModulesGrid"></div>
     </section>
 
-    <!-- ============================================================================
+<!-- ============================================================================
          5. 山岳礦工藝核心監控台（Operator Dashboard 升級版 + 響應式 3D 地球儀）
          ============================================================================ -->
     <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14 reveal" id="operator-dashboard">
         <div class="dash-main-container rounded-3xl p-5 sm:p-7 md:p-9 relative overflow-hidden">
-            <!-- 終端機頂部標題列 -->
-            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-subtle)] pb-4 mb-6 md:mb-8">
+            <!-- 填滿整個監控台的太空星空背景 -->
+            <canvas id="dash-stars-canvas"></canvas>
+
+            <!-- 終端機頂部標題列（加上 relative z-10） -->
+            <div class="relative z-10 flex flex-wrap justify-between items-center gap-3 border-b border-[var(--border-subtle)] pb-4 mb-6 md:mb-8">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
                     <span class="font-mono text-[var(--cyber-bright)] tracking-[0.18em] text-sm sm:text-base md:text-lg font-bold">
@@ -912,10 +980,10 @@
                 </div>
             </div>
 
-            <!-- 三欄核心面板（手機單欄 / 平板與桌面 12 欄網格） -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-stretch">
+            <!-- 三欄同層核心面板（左右儀表板與中央地球為各自獨立區塊） -->
+            <div class="dash-grid">
                 <!-- 左欄：伺服器真實運作指標 -->
-                <div class="md:col-span-4 dash-panel rounded-2xl p-5 flex flex-col justify-between">
+                <div class="dash-panel rounded-2xl p-5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] tracking-wider mb-4">
                             <span>SERVER VITALS</span>
@@ -925,15 +993,15 @@
                     </div>
                 </div>
 
-                <!-- 中欄：Three.js 3D 太空地球儀（全尺寸響應式自適應） -->
-                <div class="md:col-span-4 globe-column py-2">
+                <!-- 中欄：中央地球區塊（已移除 dash-panel 外框，與兩側同層、直接融入星空） -->
+                <div class="globe-column">
                     <div class="globe-wrapper">
                         <canvas id="dash-globe-canvas"></canvas>
                     </div>
                 </div>
 
                 <!-- 右欄：玩家實用指令與快捷終端 -->
-                <div class="md:col-span-4 dash-panel rounded-2xl p-5 flex flex-col justify-between">
+                <div class="dash-panel rounded-2xl p-5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] tracking-wider mb-4">
                             <span>QUICK TERMINAL</span>
@@ -1304,29 +1372,32 @@
                     return;
                 }
 
-                try {
-                    const controller = new AbortController();
-                    const timeoutId = setTimeout(() => controller.abort(), 3500);
-                    const res = await fetch(`https://api.mcsrvstat.us/3/${encodeURIComponent(SITE_CONFIG.serverIp)}`, {
-                        signal: controller.signal
-                    });
-                    clearTimeout(timeoutId);
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3500);
+                // 將下方網址換成你的 Rust 腳本開放的公開 HTTPS 網址
+                const res = await fetch("https://你的公開網址.trycloudflare.com/status", {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
 
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data && data.online) {
-                            const current = data.players?.online ?? SITE_CONFIG.status.defaultOnline;
-                            const max = data.players?.max ?? SITE_CONFIG.status.maxPlayers;
-                            if (onlineEl) onlineEl.textContent = `ONLINE: ${current} / ${max}`;
-                            return;
-                        }
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.online) {
+                        if (dotEl) dotEl.classList.remove('lan-mode');
+                        if (onlineEl) onlineEl.textContent = `在線人數: ${data.players_online} / ${data.players_max} 人`;
+                        return;
+                    } else if (data && !data.online) {
+                        if (onlineEl) onlineEl.textContent = `伺服器離線中 (${data.status_text || '維護中'})`;
+                        return;
                     }
-                } catch (_) {
-                    // 內網 VPN IP（26.x.x.x）無法由外部 API 直接 ping 到屬正常現象，切換為 VPN 專線狀態顯示
                 }
+            } catch (_) {
+                // API 無法連線時，自動退回顯示下方 VPN 專線狀態
+            }
 
                 if (dotEl) dotEl.classList.add('lan-mode');
-                if (onlineEl) onlineEl.textContent = `VPN 專線運行中 · 容量 ${SITE_CONFIG.status.maxPlayers} 人`;
+                if (onlineEl) onlineEl.textContent = `在線人數: ${SITE_CONFIG.status.defaultOnline} / ${SITE_CONFIG.status.maxPlayers} 人`;
             }
 
             // 4. 渲染最新更新預覽橫幅
@@ -1517,6 +1588,59 @@
                 if (modal) modal.classList.remove('open');
             }
 
+
+            // 新增：全版 2D 星空背景（填滿整個監控台）
+            function initDashboardStars() {
+                const canvas = $('#dash-stars-canvas');
+                if (!canvas || !canvas.parentElement) return;
+                const ctx = canvas.getContext('2d');
+                const container = canvas.parentElement;
+
+                let width = 0, height = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const stars = Array.from({ length: 140 }, () => ({
+                    x: Math.random(),
+                    y: Math.random(),
+                    r: 0.5 + Math.random() * 1.4,
+                    alpha: 0.2 + Math.random() * 0.65,
+                    speed: 0.5 + Math.random() * 1.5,
+                    phase: Math.random() * Math.PI * 2
+                }));
+
+                function resize() {
+                    const rect = container.getBoundingClientRect();
+                    width = Math.max(1, rect.width);
+                    height = Math.max(1, rect.height);
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas.width = Math.round(width * dpr);
+                    canvas.height = Math.round(height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                const ro = new ResizeObserver(resize);
+                ro.observe(container);
+                resize();
+
+                let t = 0;
+                function draw() {
+                    t += 0.016;
+                    ctx.clearRect(0, 0, width, height);
+                    const isLight = document.body.classList.contains('light-theme');
+
+                    for (const s of stars) {
+                        const twinkle = 0.65 + Math.sin(t * s.speed + s.phase) * 0.35;
+                        ctx.fillStyle = isLight
+                            ? `rgba(2, 132, 199, ${s.alpha * twinkle * 0.35})`
+                            : `rgba(34, 211, 238, ${s.alpha * twinkle})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    requestAnimationFrame(draw);
+                }
+                draw();
+            }
+
+
             // 9. Three.js 3D 太空地球儀（響應式 ResizeObserver + 安全初始化）
             function initDashboardGlobe() {
                 const canvas = $('#dash-globe-canvas');
@@ -1572,13 +1696,7 @@
                 );
                 earthSystem.add(clouds);
 
-                // 賽博軌道環線
-                const ringGeo = new THREE.RingGeometry(1.68, 1.70, 64);
-                const ringMat = new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide, transparent: true, opacity: 0.28 });
-                const orbitRing = new THREE.Mesh(ringGeo, ringMat);
-                orbitRing.rotation.x = Math.PI / 2.2;
-                earthSystem.add(orbitRing);
-
+                
                 // 軌道巡航飛船
                 const ships = [];
                 for (let i = 0; i < 4; i++) {
@@ -1597,7 +1715,7 @@
                     earthSystem.add(group);
                 }
 
-                camera.position.set(0, 0.45, 4.35);
+                camera.position.set(0, 0.45, 5.2);
                 camera.lookAt(0, 0, 0);
 
                 let time = 0;
@@ -1685,6 +1803,7 @@
                 });
 
                 lucide.createIcons();
+                initDashboardStars();
                 setTimeout(initDashboardGlobe, 120);
             }
 
